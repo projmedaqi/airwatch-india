@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirWatch India</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+<script src="/capitals.js" defer></script>
+<script src="/analysis.js" defer></script>
+<script src="/capital-aqi.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <a class="wordmark" href="#page-title"><span class="mark" aria-hidden="true">≋</span> AirWatch India</a>
+    <nav aria-label="Dashboard"><a href="#capitals-title">Map</a><a href="#capital-aqi-title">Capital AQI</a><a href="#analysis-title">Trends</a><a href="#readings-title">Stations</a><a href="#sources-title">Sources</a></nav>
+  </div>
+</header>
+<main class="wrap">
+<section class="intro" aria-labelledby="page-title">
+  <div class="intro-layout">
+    <div class="intro-copy">
+      <h1 id="page-title">Air quality<br>across India.</h1>
+      <p>Explore pollutant readings from monitoring stations across the country.</p>
+      <a class="intro-link" href="#capitals-title">Open the map <span class="intro-arrow" aria-hidden="true"></span></a>
+      <a class="intro-link nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
+    </div>
+    <div class="intro-art" aria-hidden="true">
+      <div class="map-art-grid"></div>
+      <div class="map-art-orbit"></div>
+      <div class="map-art-silhouette"></div>
+    </div>
+    <div class="intro-copy intro-copy-right">
+      <h2>See the<br>change.</h2>
+      <p>Follow PM2.5 over time and compare daily and monthly readings.</p>
+      <a class="intro-link" href="#analysis-title">View trends <span class="intro-arrow" aria-hidden="true"></span></a>
+    </div>
+  </div>
+  <div class="feed">
+    <p id="status" role="status" data-source="loading">Loading government feed…</p>
+    <button id="refresh" type="button">Refresh feed</button>
+  </div>
+</section>
+<nav class="feature-links" aria-label="Explore AirWatch India">
+  <a class="feature-card" href="#capitals-title">
+    <span class="feature-preview preview-map" aria-hidden="true"><img src="/india-outline.svg" alt="" width="630" height="600"></span>
+    <span class="feature-label"><strong>Capitals map</strong><span>Explore by city</span></span>
+    <span class="feature-arrow" aria-hidden="true"></span>
+  </a>
+  <a class="feature-card" href="#analysis-title">
+    <span class="feature-preview preview-trends" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </span>
+    <span class="feature-label"><strong>PM2.5 trends</strong><span>Daily and monthly averages</span></span>
+    <span class="feature-arrow" aria-hidden="true"></span>
+  </a>
+  <a class="feature-card" href="#readings-title">
+    <span class="feature-preview preview-stations" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="feature-label"><strong>Station readings</strong><span>Search and filter the feed</span></span>
+    <span class="feature-arrow" aria-hidden="true"></span>
+  </a>
+</nav>
+<section class="panel capitals" aria-labelledby="capitals-title">
+  <div class="panel-head">
+    <h2 id="capitals-title">India air quality map</h2>
+    <button id="reset-map" class="secondary" type="button" hidden>Fit India</button>
+  </div>
+  <p class="map-intro">Select a capital to explore the readings available for that city.</p>
+  <div class="map-layout">
+    <div class="map-stage">
+      <div id="street-map" role="region" aria-label="Interactive street map of India" aria-hidden="true" inert></div>
+      <div id="capital-map">
+      <img src="/india-outline.svg" alt="Generalized outline of India" width="630" height="600">
+      <span class="sea arabian" aria-hidden="true">Arabian Sea</span>
+      <span class="sea bengal" aria-hidden="true">Bay of Bengal</span>
+      <span id="map-label" hidden></span>
+      </div>
+    </div>
+    <div class="map-controls">
+      <label>Find a capital
+        <select id="capital-select"><option value="">Choose a capital</option></select>
+      </label>
+      <div id="capital-details" aria-live="polite"></div>
+      <div id="selected-aqi" aria-live="polite"></div>
+      <div id="capital-readings"></div>
+      <p id="map-error" role="status" hidden>Capital locations could not be loaded.</p>
+    </div>
+  </div>
+  <small id="outline-credit" class="map-credit">Outline view · <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Map pins show capital locations.</small>
+  <small id="street-credit" class="map-credit" hidden>Map pins show capital locations. Select one to view available readings.</small>
+</section>
+<section class="panel" aria-labelledby="capital-aqi-title">
+  <div class="panel-head">
+    <h2 id="capital-aqi-title">AQI across Indian capitals</h2>
+    <button id="refresh-capital-aqi" class="secondary" type="button">Refresh AQI</button>
+  </div>
+  <p class="map-intro">Current modeled US AQI at each capital’s location. Source <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo / CAMS</a>.</p>
+  <div class="nearby-aqi">
+    <div>
+      <h3>Nearest capital</h3>
+      <p>Your coordinates are used only in this browser.</p>
+    </div>
+    <button id="use-location" type="button">Use my location</button>
+    <div id="nearby-result" role="status" aria-atomic="true"></div>
+  </div>
+  <p id="capital-aqi-status" role="status">Loading capital AQI…</p>
+  <label class="capital-search">Find a capital or region<input id="capital-aqi-search" type="search" placeholder="e.g. Mumbai or Maharashtra"></label>
+  <div class="table-wrap capital-aqi-table" tabindex="0" role="region" aria-label="Modeled AQI by capital">
+    <table>
+      <thead><tr><th scope="col">Capital</th><th scope="col">State or territory</th><th scope="col">Modeled US AQI</th><th scope="col">Model time (IST)</th></tr></thead>
+      <tbody id="capital-aqi-rows"></tbody>
+    </table>
+  </div>
+</section>
+<section class="panel" aria-labelledby="analysis-title">
+  <div class="panel-head">
+    <h2 id="analysis-title">PM2.5 trends &amp; calendar</h2>
+    <button id="export-history" class="secondary" type="button" disabled>Download CSV</button>
+  </div>
+  <p id="analysis-status" role="status">Select a capital to explore the trend.</p>
+  <div id="analysis-grid" class="analysis-grid" hidden>
+    <div class="analysis-card">
+      <h3>Daily and monthly PM2.5</h3>
+      <ul class="chart-legend" aria-label="Trend chart legend">
+        <li><i class="daily"></i> Daily average</li>
+        <li><i class="monthly"></i> Monthly average</li>
+        <li><i class="india-standard"></i> <a href="https://cpcb.nic.in/uploads/National_Ambient_Air_Quality_Standards.pdf">India NAAQS 60</a></li>
+        <li><i class="who-standard"></i> <a href="https://www.who.int/publications/i/item/9789240034228">WHO 15</a></li>
+      </ul>
+      <canvas id="trend" role="img" aria-label="Daily PM2.5 trend"></canvas>
+      <p id="trend-caption"></p>
+      <p class="reference-note">The reference lines are 24-hour PM2.5 values in µg/m³. Monthly points average the available days.</p>
+      <details class="chart-values">
+        <summary>Monthly averages and coverage</summary>
+        <ul id="monthly-values"></ul>
+      </details>
+    </div>
+    <div class="analysis-card">
+      <h3>Pollution calendar</h3>
+      <p id="calendar-month"></p>
+      <div id="calendar" aria-label="Daily PM2.5 values"></div>
+      <div class="calendar-key"><span>Lower concentration</span><span class="calendar-scale" aria-hidden="true"></span><span>Higher</span></div>
+    </div>
+  </div>
+  <div class="analysis-card" id="diwali-card" hidden>
+    <h3>Diwali by the hour</h3>
+    <p>Demonstration · Synthetic PM2.5 profiles for three example years</p>
+    <ul class="chart-legend" id="diwali-legend" aria-label="Diwali chart legend"></ul>
+    <canvas id="diwali-trend" role="img" aria-label="Illustrative hourly Diwali comparison in PM2.5 concentration"></canvas>
+    <p>Indian Standard Time · Noon on Diwali to noon the next day. The dashed marker shows midnight.</p>
+    <details class="chart-values">
+      <summary>Hourly values</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Diwali demonstration table">
+        <table id="diwali-values"></table>
+      </div>
+    </details>
+  </div>
+</section>
+<section class="panel" aria-labelledby="readings-title">
+  <div class="panel-head">
+    <h2 id="readings-title" tabindex="-1">Station readings</h2>
+    <button class="secondary" id="reset" type="button" disabled>Clear filters</button>
+  </div>
+  <div class="filters">
+    <label>Find a station<input id="search" type="search" placeholder="City, station or state"></label>
+    <label>State or union territory<select id="state"><option value="">All states and territories</option></select></label>
+    <label>Pollutant<select id="pollutant"><option value="">All pollutants</option></select></label>
+  </div>
+  <dl class="summary" aria-label="Filtered results summary">
+    <div><dt>Monitoring stations</dt><dd id="station-count">—</dd></div>
+    <div><dt>States and territories</dt><dd id="state-count">—</dd></div>
+    <div><dt>Pollutants</dt><dd id="pollutant-count">—</dd></div>
+  </dl>
+  <p id="count" aria-live="polite"></p>
+  <div id="table-wrap" class="table-wrap" tabindex="0" role="region" aria-label="Station readings table">
+    <table><thead><tr><th scope="col">Station</th><th scope="col">Pollutant</th><th scope="col">Reported average</th><th scope="col">Reported update</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <nav id="pagination" aria-label="Reading pages" hidden>
+    <button id="previous" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+  </nav>
+</section>
+<section class="panel" aria-labelledby="sources-title">
+  <h2 id="sources-title">Data sources</h2>
+  <div class="source-list">
+    <a href="https://www.aqi.in/in/dashboard/india">AQI India <span>India dashboard ↗</span></a>
+    <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Government live data <span>Real-time air quality dataset ↗</span></a>
+    <a href="https://www.data.gov.in/search?title=air%20quality">Government historical data <span>Browse air quality datasets ↗</span></a>
+    <a href="https://cpcb.nic.in/">CPCB <span>Official government website ↗</span></a>
+    <a href="https://www.aqi.in/in/terms-and-condition">AQI India terms <span>Data usage terms ↗</span></a>
+  </div>
+</section>
+<footer>Source <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Data.gov.in · Central Pollution Control Board</a><br>Reported averages are pollutant measurements. This dashboard does not calculate an overall AQI.</footer>
+</main>
+</body>
+</html>

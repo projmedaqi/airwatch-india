@@ -1,0 +1,448 @@
+[
+  {
+    "name": "Sri Vijaya Puram",
+    "regions": [
+      "Andaman and Nicobar Islands"
+    ],
+    "x": 77.508,
+    "y": 79.133,
+    "coordinates": [
+      11.624,
+      92.726
+    ]
+  },
+  {
+    "name": "Amaravati",
+    "regions": [
+      "Andhra Pradesh"
+    ],
+    "x": 44.571,
+    "y": 64.383,
+    "coordinates": [
+      16.541,
+      80.515
+    ]
+  },
+  {
+    "name": "Itanagar",
+    "regions": [
+      "Arunachal Pradesh"
+    ],
+    "x": 79.889,
+    "y": 32.75,
+    "coordinates": [
+      27.085,
+      93.605
+    ]
+  },
+  {
+    "name": "Dispur",
+    "regions": [
+      "Assam"
+    ],
+    "x": 74.984,
+    "y": 35.583,
+    "coordinates": [
+      26.14,
+      91.79
+    ]
+  },
+  {
+    "name": "Patna",
+    "regions": [
+      "Bihar"
+    ],
+    "x": 57.032,
+    "y": 37.217,
+    "coordinates": [
+      25.594,
+      85.138
+    ]
+  },
+  {
+    "name": "Chandigarh",
+    "regions": [
+      "Chandigarh",
+      "Haryana",
+      "Punjab"
+    ],
+    "x": 34.476,
+    "y": 21.8,
+    "coordinates": [
+      30.733,
+      76.779
+    ]
+  },
+  {
+    "name": "Raipur",
+    "regions": [
+      "Chhattisgarh"
+    ],
+    "x": 47.571,
+    "y": 50.25,
+    "coordinates": [
+      21.251,
+      81.63
+    ]
+  },
+  {
+    "name": "Daman",
+    "regions": [
+      "Dadra and Nagar Haveli and Daman and Diu"
+    ],
+    "x": 23.825,
+    "y": 52.817,
+    "coordinates": [
+      20.397,
+      72.832
+    ]
+  },
+  {
+    "name": "New Delhi",
+    "regions": [
+      "Delhi"
+    ],
+    "x": 35.651,
+    "y": 28.15,
+    "coordinates": [
+      28.614,
+      77.209
+    ]
+  },
+  {
+    "name": "Panaji",
+    "regions": [
+      "Goa"
+    ],
+    "x": 26.524,
+    "y": 67.533,
+    "coordinates": [
+      15.491,
+      73.828
+    ]
+  },
+  {
+    "name": "Gandhinagar",
+    "regions": [
+      "Gujarat"
+    ],
+    "x": 23.302,
+    "y": 44.35,
+    "coordinates": [
+      23.216,
+      72.637
+    ]
+  },
+  {
+    "name": "Shimla",
+    "regions": [
+      "Himachal Pradesh"
+    ],
+    "x": 35.54,
+    "y": 20.683,
+    "coordinates": [
+      31.105,
+      77.173
+    ]
+  },
+  {
+    "name": "Dharamshala (winter)",
+    "regions": [
+      "Himachal Pradesh"
+    ],
+    "x": 33.254,
+    "y": 17.333,
+    "coordinates": [
+      32.22,
+      76.324
+    ]
+  },
+  {
+    "name": "Srinagar (summer)",
+    "regions": [
+      "Jammu and Kashmir"
+    ],
+    "x": 29.127,
+    "y": 11.75,
+    "coordinates": [
+      34.084,
+      74.797
+    ]
+  },
+  {
+    "name": "Jammu (winter)",
+    "regions": [
+      "Jammu and Kashmir"
+    ],
+    "x": 29.302,
+    "y": 15.817,
+    "coordinates": [
+      32.726,
+      74.857
+    ]
+  },
+  {
+    "name": "Ranchi",
+    "regions": [
+      "Jharkhand"
+    ],
+    "x": 57.508,
+    "y": 43.967,
+    "coordinates": [
+      23.344,
+      85.31
+    ]
+  },
+  {
+    "name": "Bengaluru",
+    "regions": [
+      "Karnataka"
+    ],
+    "x": 36.683,
+    "y": 75.083,
+    "coordinates": [
+      12.972,
+      77.595
+    ]
+  },
+  {
+    "name": "Thiruvananthapuram",
+    "regions": [
+      "Kerala"
+    ],
+    "x": 34.905,
+    "y": 88.433,
+    "coordinates": [
+      8.524,
+      76.937
+    ]
+  },
+  {
+    "name": "Leh",
+    "regions": [
+      "Ladakh"
+    ],
+    "x": 36.635,
+    "y": 11.55,
+    "coordinates": [
+      34.152,
+      77.577
+    ]
+  },
+  {
+    "name": "Kavaratti",
+    "regions": [
+      "Lakshadweep"
+    ],
+    "x": 23.317,
+    "y": 82.3,
+    "coordinates": [
+      10.567,
+      72.641
+    ]
+  },
+  {
+    "name": "Bhopal",
+    "regions": [
+      "Madhya Pradesh"
+    ],
+    "x": 36.19,
+    "y": 44.217,
+    "coordinates": [
+      23.259,
+      77.413
+    ]
+  },
+  {
+    "name": "Mumbai",
+    "regions": [
+      "Maharashtra"
+    ],
+    "x": 23.952,
+    "y": 56.767,
+    "coordinates": [
+      19.076,
+      72.878
+    ]
+  },
+  {
+    "name": "Imphal",
+    "regions": [
+      "Manipur"
+    ],
+    "x": 80.778,
+    "y": 39.55,
+    "coordinates": [
+      24.817,
+      93.937
+    ]
+  },
+  {
+    "name": "Shillong",
+    "regions": [
+      "Meghalaya"
+    ],
+    "x": 75.27,
+    "y": 37.267,
+    "coordinates": [
+      25.578,
+      91.893
+    ]
+  },
+  {
+    "name": "Aizawl",
+    "regions": [
+      "Mizoram"
+    ],
+    "x": 77.492,
+    "y": 42.817,
+    "coordinates": [
+      23.727,
+      92.718
+    ]
+  },
+  {
+    "name": "Kohima",
+    "regions": [
+      "Nagaland"
+    ],
+    "x": 81.238,
+    "y": 36.967,
+    "coordinates": [
+      25.675,
+      94.108
+    ]
+  },
+  {
+    "name": "Bhubaneswar",
+    "regions": [
+      "Odisha"
+    ],
+    "x": 58.889,
+    "y": 53.117,
+    "coordinates": [
+      20.296,
+      85.825
+    ]
+  },
+  {
+    "name": "Puducherry",
+    "regions": [
+      "Puducherry"
+    ],
+    "x": 42.651,
+    "y": 78.167,
+    "coordinates": [
+      11.942,
+      79.808
+    ]
+  },
+  {
+    "name": "Jaipur",
+    "regions": [
+      "Rajasthan"
+    ],
+    "x": 31.81,
+    "y": 33.267,
+    "coordinates": [
+      26.913,
+      75.787
+    ]
+  },
+  {
+    "name": "Gangtok",
+    "regions": [
+      "Sikkim"
+    ],
+    "x": 66.397,
+    "y": 31.983,
+    "coordinates": [
+      27.338,
+      88.607
+    ]
+  },
+  {
+    "name": "Chennai",
+    "regions": [
+      "Tamil Nadu"
+    ],
+    "x": 43.905,
+    "y": 74.75,
+    "coordinates": [
+      13.083,
+      80.271
+    ]
+  },
+  {
+    "name": "Hyderabad",
+    "regions": [
+      "Telangana"
+    ],
+    "x": 39.095,
+    "y": 61.85,
+    "coordinates": [
+      17.385,
+      78.487
+    ]
+  },
+  {
+    "name": "Agartala",
+    "regions": [
+      "Tripura"
+    ],
+    "x": 73.635,
+    "y": 42.5,
+    "coordinates": [
+      23.831,
+      91.286
+    ]
+  },
+  {
+    "name": "Lucknow",
+    "regions": [
+      "Uttar Pradesh"
+    ],
+    "x": 45.73,
+    "y": 33.467,
+    "coordinates": [
+      26.847,
+      80.946
+    ]
+  },
+  {
+    "name": "Dehradun (winter)",
+    "regions": [
+      "Uttarakhand"
+    ],
+    "x": 37.857,
+    "y": 23.05,
+    "coordinates": [
+      30.317,
+      78.032
+    ]
+  },
+  {
+    "name": "Gairsain (summer)",
+    "regions": [
+      "Uttarakhand"
+    ],
+    "x": 41.238,
+    "y": 23.833,
+    "coordinates": [
+      30.057,
+      79.28
+    ]
+  },
+  {
+    "name": "Kolkata",
+    "regions": [
+      "West Bengal"
+    ],
+    "x": 65.746,
+    "y": 46.283,
+    "coordinates": [
+      22.573,
+      88.364
+    ]
+  }
+]
