@@ -23,48 +23,34 @@
 </header>
 <main class="wrap">
 <section class="intro" aria-labelledby="page-title">
-  <div class="intro-layout">
-    <div class="intro-copy">
-      <h1 id="page-title">Air quality<br>across India.</h1>
-      <p>Explore pollutant readings from monitoring stations across the country.</p>
-      <a class="intro-link" href="#capitals-title">Open the map <span class="intro-arrow" aria-hidden="true"></span></a>
-      <a class="intro-link nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
-    </div>
-    <div class="intro-art" aria-hidden="true">
-      <div class="map-art-grid"></div>
-      <div class="map-art-orbit"></div>
-      <div class="map-art-silhouette"></div>
-    </div>
-    <div class="intro-copy intro-copy-right">
-      <h2>See the<br>change.</h2>
-      <p>Follow PM2.5 over time and compare daily and monthly readings.</p>
-      <a class="intro-link" href="#analysis-title">View trends <span class="intro-arrow" aria-hidden="true"></span></a>
-    </div>
+  <div class="intro-copy">
+    <h1 id="page-title">Air quality<br>across India</h1>
+    <p>Check current modeled AQI for 37 capital locations and explore how PM2.5 changes over time.</p>
+    <a class="intro-link" href="#capitals-title">Explore the map <span class="intro-arrow" aria-hidden="true"></span></a>
   </div>
-  <div class="feed">
-    <p id="status" role="status" data-source="loading">Loading government feed…</p>
-    <button id="refresh" type="button">Refresh feed</button>
-  </div>
+  <a class="nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
 </section>
 <nav class="feature-links" aria-label="Explore AirWatch India">
-  <a class="feature-card" href="#capitals-title">
+  <a class="feature-card feature-map" href="#capitals-title">
     <span class="feature-preview preview-map" aria-hidden="true"><img src="/india-outline.svg" alt="" width="630" height="600"></span>
     <span class="feature-label"><strong>Capitals map</strong><span>Explore by city</span></span>
     <span class="feature-arrow" aria-hidden="true"></span>
   </a>
-  <a class="feature-card" href="#analysis-title">
-    <span class="feature-preview preview-trends" aria-hidden="true">
-      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-    </span>
-    <span class="feature-label"><strong>PM2.5 trends</strong><span>Daily and monthly averages</span></span>
+  <a class="feature-card feature-trends" href="#analysis-title">
+    <span class="feature-preview preview-trends" aria-hidden="true"></span>
+    <span class="feature-label"><strong>PM2.5 trends</strong><span>Daily and monthly</span></span>
     <span class="feature-arrow" aria-hidden="true"></span>
   </a>
-  <a class="feature-card" href="#readings-title">
-    <span class="feature-preview preview-stations" aria-hidden="true"><span></span><span></span><span></span></span>
-    <span class="feature-label"><strong>Station readings</strong><span>Search and filter the feed</span></span>
+  <a class="feature-card feature-nearby" href="#capital-aqi-title">
+    <span class="feature-preview preview-nearby" aria-hidden="true"></span>
+    <span class="feature-label"><strong>Capital AQI</strong><span>Compare 37 locations</span></span>
     <span class="feature-arrow" aria-hidden="true"></span>
   </a>
 </nav>
+<div class="feed">
+  <p id="status" role="status" data-source="loading">Loading government feed…</p>
+  <button id="refresh" type="button">Refresh station feed</button>
+</div>
 <section class="panel capitals" aria-labelledby="capitals-title">
   <div class="panel-head">
     <h2 id="capitals-title">India air quality map</h2>

@@ -49,11 +49,11 @@ function aggregateDays(cityRows) {
 }
 
 const dayMs = 86400000;
-const dailyColor = "#255bd7";
-const monthlyColor = "#192b4a";
-const indiaColor = "#a24b18";
-const whoColor = "#13785c";
-const diwaliColors = [dailyColor, "#c54452", "#97630b"];
+const dailyColor = "#85bfff";
+const monthlyColor = "#f5eee5";
+const indiaColor = "#ffa866";
+const whoColor = "#7cd8b4";
+const diwaliColors = [dailyColor, "#ff8888", "#ffc463"];
 const festival = document.querySelector("#diwali-trend");
 const festivalCard = document.querySelector("#diwali-card");
 const shortMonth = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -86,7 +86,7 @@ function chartAxes(canvas, maximum, domain) {
   const ctx = canvas.getContext("2d");
   ctx.scale(ratio, ratio);
   ctx.font = "12px system-ui";
-  ctx.fillStyle = "#506580";
+  ctx.fillStyle = "#c3c9cb";
   const left = 39, right = width - 12, top = 24, bottom = height - 30;
   const x = point => domain[1] === domain[0] ? (left + right) / 2 :
     left + (point - domain[0]) * (right - left) / (domain[1] - domain[0]);
@@ -104,7 +104,7 @@ function chartAxes(canvas, maximum, domain) {
   ctx.fillText("PM2.5 · µg/m³", left, 14);
   for (let tick = 0; tick <= 4; tick++) {
     const value = maximum * tick / 4;
-    line(left, y(value), right, y(value), "#dae5f2");
+    line(left, y(value), right, y(value), "#394046");
     ctx.fillText(value, 2, y(value) + 4);
   }
   function label(value, text) {
@@ -150,7 +150,7 @@ function drawTrend() {
   plot(monthlySeries.map(point => ({ x: point.date, y: point.value })), monthlyColor, 2.5, 4, 60 * dayMs);
   if (estimate !== null) {
     const last = series.at(-1);
-    line(x(Date.parse(last.date)), y(last.value), x(end), y(estimate), "#bb6017", [4, 3]);
+    line(x(Date.parse(last.date)), y(last.value), x(end), y(estimate), "#ffa866", [4, 3]);
   }
   trend.setAttribute("aria-label", `${currentCity} daily and monthly PM2.5. Monthly values and coverage are listed below.`);
 }
@@ -175,7 +175,7 @@ function drawFestival() {
   const axes = chartAxes(festival, maximum, [0, 24]);
   if (!axes) return;
   for (let i = 0; i <= 24; i += axes.width < 430 ? 6 : 3) axes.label(i, festivalTime(i));
-  axes.line(axes.x(12), axes.top, axes.x(12), axes.bottom, "#6d7e95", [4, 4]);
+  axes.line(axes.x(12), axes.top, axes.x(12), axes.bottom, "#8e9ba2", [4, 4]);
   comparisons.forEach((item, i) => axes.plot(
     item.values.map((value, hour) => ({ x: hour, y: value })), diwaliColors[i], 2, 2.25
   ));

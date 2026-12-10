@@ -129,7 +129,7 @@ async function load() {
     setOptions(pollutant, "pollutant_id", "All pollutants");
     render();
     document.dispatchEvent(new Event("airwatch:readings"));
-    refresh.textContent = "Refresh feed";
+    refresh.textContent = "Refresh station feed";
     refresh.disabled = false;
   }
 }
