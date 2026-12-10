@@ -5,6 +5,12 @@
   "functions": {
     "api/capital-aqi.py": {
       "includeFiles": "public/capitals.json"
+    },
+    "api/district-aqi.py": {
+      "includeFiles": "public/districts.json"
+    },
+    "api/district-directory.py": {
+      "includeFiles": "public/districts.json"
     }
   }
 }

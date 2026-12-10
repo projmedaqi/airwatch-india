@@ -2,17 +2,24 @@
 import json
 import os
 from datetime import date, timedelta
+from functools import lru_cache
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from math import cos, exp, isfinite, pi
 from pathlib import Path
 from time import sleep
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, build_opener
 
 PUBLIC = Path(__file__).resolve().parent / "public"
 FEED = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
-CAPITAL_AQI_FEED = "https://air-quality-api.open-meteo.com/v1/air-quality"
+MODELED_AQI_FEED = "https://air-quality-api.open-meteo.com/v1/air-quality"
+DISTRICT_POLLUTANTS = ("pm2_5", "pm10", "nitrogen_dioxide", "ozone", "sulphur_dioxide", "carbon_monoxide")
+
+
+@lru_cache(maxsize=1)
+def get_district_directory():
+    return json.loads((PUBLIC / "districts.json").read_text(encoding="utf-8"))
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -44,23 +51,26 @@ def get_readings(key):
     ]
 
 
-def get_capital_aqi():
-    """Fetch the Open-Meteo modeled US AQI for every listed capital."""
-    capitals = json.loads((PUBLIC / "capitals.json").read_text(encoding="utf-8"))
+def get_modeled_aqi(coordinates, pollutants=()):
+    """Return one modeled US AQI observation per requested point."""
+    if not coordinates:
+        return []
     query = urlencode({
-        "latitude": ",".join(str(city["coordinates"][0]) for city in capitals),
-        "longitude": ",".join(str(city["coordinates"][1]) for city in capitals),
-        "current": "us_aqi",
+        "latitude": ",".join(str(lat) for lat, _ in coordinates),
+        "longitude": ",".join(str(lon) for _, lon in coordinates),
+        "current": ",".join(("us_aqi", *pollutants)),
         "timezone": "Asia/Kolkata",
         "forecast_days": 1,
     })
-    with build_opener(NoRedirect()).open(f"{CAPITAL_AQI_FEED}?{query}", timeout=12) as response:
+    with build_opener(NoRedirect()).open(f"{MODELED_AQI_FEED}?{query}", timeout=12) as response:
         data = json.load(response)
-    if not isinstance(data, list) or len(data) != len(capitals):
+    if len(coordinates) == 1 and isinstance(data, dict):
+        data = [data]
+    if not isinstance(data, list) or len(data) != len(coordinates):
         raise ValueError("Invalid modeled AQI response")
 
     readings = []
-    for capital, location in zip(capitals, data):
+    for location in data:
         current = location.get("current") if isinstance(location, dict) else None
         current = current if isinstance(current, dict) else {}
         value = current.get("us_aqi")
@@ -69,13 +79,40 @@ def get_capital_aqi():
             isinstance(value, (int, float)) and not isinstance(value, bool)
             and isfinite(value) and value >= 0 and isinstance(timestamp, str)
         )
-        readings.append({
-            "name": capital["name"],
-            "regions": capital["regions"],
-            "aqi": round(value) if valid else None,
-            "time": timestamp if valid else None,
-        })
-    return {"source": "Open-Meteo / CAMS", "scale": "US AQI", "timezone": "Asia/Kolkata", "capitals": readings}
+        reading = {"aqi": round(value) if valid else None, "time": timestamp if isinstance(timestamp, str) else None}
+        if pollutants:
+            reading["pollutants"] = {}
+            for name in pollutants:
+                concentration = current.get(name)
+                if (isinstance(concentration, (int, float)) and not isinstance(concentration, bool)
+                        and isfinite(concentration) and concentration >= 0):
+                    reading["pollutants"][name] = round(concentration, 1)
+        readings.append(reading)
+    return readings
+
+
+def get_capital_aqi():
+    capitals = json.loads((PUBLIC / "capitals.json").read_text(encoding="utf-8"))
+    values = get_modeled_aqi([city["coordinates"] for city in capitals])
+    return {
+        "source": "Open-Meteo / CAMS", "scale": "US AQI", "timezone": "Asia/Kolkata",
+        "capitals": [
+            {"name": city["name"], "regions": city["regions"], **value}
+            for city, value in zip(capitals, values)
+        ],
+    }
+
+
+def get_district_aqi(districts):
+    points = [row[3] for row in districts if row[3] is not None]
+    values = iter(get_modeled_aqi(points, DISTRICT_POLLUTANTS))
+    return {
+        "source": "Open-Meteo / CAMS", "scale": "US AQI", "timezone": "Asia/Kolkata",
+        "districts": [
+            {"code": code, **(next(values) if point is not None else {"aqi": None, "time": None})}
+            for code, _, _, point, _ in districts
+        ],
+    }
 
 
 def demonstration_history():
@@ -117,7 +154,16 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(PUBLIC), **kwargs)
 
     def do_GET(self):
-        path = urlsplit(self.path).path
+        request = urlsplit(self.path)
+        path = request.path
+        if path == "/api/district-directory":
+            try:
+                directory = get_district_directory()
+            except (OSError, ValueError):
+                return self.reply(502, {"error": "The district directory is unavailable."})
+            return self.reply(200, directory, cdn_cache="public, s-maxage=3600")
+        if path == "/api/district-aqi":
+            return self.serve_district_aqi(request.query)
         if path == "/api/capital-aqi":
             try:
                 result = get_capital_aqi()
@@ -138,6 +184,23 @@ class Handler(SimpleHTTPRequestHandler):
         except (URLError, TimeoutError, ValueError):
             return self.reply(502, {"error": "The government feed could not be read."})
         self.reply(200, {"readings": readings})
+
+    def serve_district_aqi(self, query):
+        states = parse_qs(query).get("state", [])
+        if len(states) != 1:
+            return self.reply(400, {"error": "Choose a state or union territory."})
+        try:
+            directory = get_district_directory()
+        except (OSError, ValueError):
+            return self.reply(502, {"error": "The district directory is unavailable."})
+        districts = [row for row in directory["districts"] if row[2] == states[0]]
+        if not districts:
+            return self.reply(404, {"error": "State or union territory unavailable."})
+        try:
+            result = get_district_aqi(districts)
+        except (OSError, ValueError):
+            return self.reply(502, {"error": "The modeled district AQI feed is unavailable."})
+        return self.reply(200, result, cdn_cache="public, s-maxage=1800")
 
     def reply(self, status, payload, cdn_cache=None):
         body = json.dumps(payload).encode()

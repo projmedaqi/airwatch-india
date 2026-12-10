@@ -33,3 +33,9 @@ The interactive map uses Leaflet and OpenStreetMap's standard tiles with attribu
 `/api/capital-aqi` requests current modeled US AQI from [Open-Meteo / CAMS](https://open-meteo.com/en/docs/air-quality-api) for the capital coordinates, including shared and seasonal capitals. The table shows model times in IST and labels missing values. These estimates are separate from CPCB station observations and the Indian AQI scale.
 
 Visitors can opt in to browser geolocation to select the nearest listed capital by straight-line distance. The browser computes this locally using the bundled capital list. Location coordinates are not sent to an API.
+
+## District AQI and pollutants
+
+The district list contains the 790 entries in the [Local Government Directory snapshot of 8 December 2026](https://github.com/ramSeraph/opendata/releases/download/lgd-parquet-latest/districts.2026-12-08.1af15ee053a35951.parquet). Representative points come from [NIC district boundaries, published by ramSeraph and DataMeet](https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts), joined using state and district LGD codes. For select districts without a matching polygon, a named locality from [GeoNames](https://www.geonames.org/) supplies the prediction point. Districts without a verified point stay listed with an unavailable value.
+
+Open-Meteo / CAMS supplies modeled US AQI and PM2.5, PM10, NO₂, O₃, SO₂ and CO in µg/m³ for locations in the selected state or territory. These are single-point model estimates. The CPCB monitoring-station table labels its own readings and sample data independently.

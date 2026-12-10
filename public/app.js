@@ -128,6 +128,13 @@ async function load() {
     setOptions(state, "state", "All states and territories");
     setOptions(pollutant, "pollutant_id", "All pollutants");
     render();
+    const stationSource = {
+      live: "Reported pollutant readings from CPCB monitoring stations.",
+      empty: "The CPCB station feed returned no readings.",
+      saved: "Showing saved CPCB station readings. Browse district pollutants for modeled coverage.",
+      sample: "Showing sample station readings. Browse district pollutants for modeled coverage.",
+    };
+    document.querySelector("#station-source").textContent = stationSource[status.dataset.source];
     document.dispatchEvent(new Event("airwatch:readings"));
     refresh.textContent = "Refresh station feed";
     refresh.disabled = false;

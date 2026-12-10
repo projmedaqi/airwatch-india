@@ -13,12 +13,13 @@
 <script src="/capitals.js" defer></script>
 <script src="/analysis.js" defer></script>
 <script src="/capital-aqi.js" defer></script>
+<script src="/district-aqi.js" defer></script>
 </head>
 <body>
 <header>
   <div class="wrap brand">
     <a class="wordmark" href="#page-title"><span class="mark" aria-hidden="true">≋</span> AirWatch India</a>
-    <nav aria-label="Dashboard"><a href="#capitals-title">Map</a><a href="#capital-aqi-title">Capital AQI</a><a href="#analysis-title">Trends</a><a href="#readings-title">Stations</a><a href="#sources-title">Sources</a></nav>
+    <nav aria-label="Dashboard"><a href="#capitals-title">Map</a><a href="#capital-aqi-title">Capitals</a><a href="#district-aqi-title">Districts</a><a href="#analysis-title">Trends</a><a href="#readings-title">Stations</a><a href="#sources-title">Sources</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -103,6 +104,25 @@
     </table>
   </div>
 </section>
+<section class="panel" aria-labelledby="district-aqi-title">
+  <div class="panel-head">
+    <h2 id="district-aqi-title">District AQI across India</h2>
+    <button id="district-refresh" class="secondary" type="button" disabled>Refresh district AQI</button>
+  </div>
+  <p class="map-intro">Modeled US AQI and pollutant concentrations at one representative location per district where available. <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo / CAMS</a></p>
+  <div class="filters district-filters">
+    <label>District state or territory<select id="district-state" disabled><option value="">Choose a state or territory</option></select></label>
+    <label>Find a district<input id="district-search" type="search" placeholder="e.g. Pune" disabled></label>
+  </div>
+  <p id="district-status" role="status">Loading the district directory…</p>
+  <div id="district-table" class="table-wrap capital-aqi-table" tabindex="0" role="region" aria-label="Modeled AQI by district" hidden>
+    <table>
+      <thead><tr><th scope="col">District</th><th scope="col">State or territory</th><th scope="col">Modeled US AQI</th><th scope="col">PM2.5</th><th scope="col">PM10</th><th scope="col">NO₂</th><th scope="col">O₃</th><th scope="col">SO₂</th><th scope="col">CO</th><th scope="col">Model time (IST)</th></tr></thead>
+      <tbody id="district-rows"></tbody>
+    </table>
+  </div>
+  <small id="district-source" class="map-credit">Concentrations in µg/m³. District names from <a href="https://lgdirectory.gov.in/">LGD</a>. Locations derived from <a href="https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts">NIC district boundaries</a> or <a href="https://www.geonames.org/">GeoNames</a>.</small>
+</section>
 <section class="panel" aria-labelledby="analysis-title">
   <div class="panel-head">
     <h2 id="analysis-title">PM2.5 trends &amp; calendar</h2>
@@ -150,8 +170,12 @@
 <section class="panel" aria-labelledby="readings-title">
   <div class="panel-head">
     <h2 id="readings-title" tabindex="-1">Station readings</h2>
-    <button class="secondary" id="reset" type="button" disabled>Clear filters</button>
+    <div class="station-actions">
+      <a href="#district-aqi-title">Browse district pollutants</a>
+      <button class="secondary" id="reset" type="button" disabled>Clear filters</button>
+    </div>
   </div>
+  <p id="station-source" class="map-intro"></p>
   <div class="filters">
     <label>Find a station<input id="search" type="search" placeholder="City, station or state"></label>
     <label>State or union territory<select id="state"><option value="">All states and territories</option></select></label>

@@ -440,3 +440,18 @@ button { color: #24160d; background: #ffad70; border-color: #ffad70; }
   .feature-label strong { font-size: .8rem; }
   .feature-label span { font-size: .67rem; }
 }
+
+.district-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#district-status { margin-block: .65rem; color: var(--muted); font-size: .87rem; }
+#district-source { margin-top: .7rem; }
+@media (max-width: 490px) {
+  .district-filters { grid-template-columns: 1fr; }
+}
+
+.station-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.station-actions a { font-size: .88rem; }
+#district-table table { min-width: 56rem; }
+#district-table th:nth-child(n+4):nth-child(-n+9), #district-table td:nth-child(n+4):nth-child(-n+9) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
