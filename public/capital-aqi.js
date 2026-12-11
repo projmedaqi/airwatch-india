@@ -1,6 +1,7 @@
 const capitalAqiRows = document.querySelector("#capital-aqi-rows");
 const capitalAqiStatus = document.querySelector("#capital-aqi-status");
 const capitalAqiSearch = document.querySelector("#capital-aqi-search");
+const capitalAqiSort = document.querySelector("#capital-aqi-sort");
 const refreshCapitalAqi = document.querySelector("#refresh-capital-aqi");
 const selectedAqi = document.querySelector("#selected-aqi");
 const aqiTime = new Intl.DateTimeFormat("en-IN", {
@@ -38,11 +39,24 @@ function aqiBadge(value) {
   return badge;
 }
 
+function compareAqi(mode, firstValue, secondValue, firstName, secondName) {
+  if (mode !== "name") {
+    const firstAvailable = Number.isFinite(firstValue);
+    const secondAvailable = Number.isFinite(secondValue);
+    if (firstAvailable !== secondAvailable) return firstAvailable ? -1 : 1;
+    if (firstAvailable && firstValue !== secondValue) {
+      return mode === "high" ? secondValue - firstValue : firstValue - secondValue;
+    }
+  }
+  return firstName.localeCompare(secondName);
+}
+
 function renderCapitalAqi() {
   const query = capitalAqiSearch.value.trim().toLowerCase();
   const matching = [...capitalAqi.values()].filter(entry =>
     [entry.name, ...entry.regions].some(name => name.toLowerCase().includes(query))
   );
+  matching.sort((a, b) => compareAqi(capitalAqiSort.value, a.aqi, b.aqi, a.name, b.name));
   capitalAqiRows.replaceChildren();
   for (const entry of matching) {
     const row = capitalAqiRows.insertRow();
@@ -165,6 +179,7 @@ async function loadCapitalAqi() {
 const atmosphere = document.querySelector("#air-atmosphere");
 const atmosphereCapital = document.querySelector("#atmosphere-capital");
 const atmosphereScore = document.querySelector("#atmosphere-score");
+const atmosphereBands = document.querySelector("#atmosphere-bands");
 const atmosphereCategory = document.querySelector("#atmosphere-category");
 const atmosphereTime = document.querySelector("#atmosphere-time");
 const pauseAtmosphere = document.querySelector("#pause-atmosphere");
@@ -178,6 +193,10 @@ function renderAtmosphere() {
   const level = category?.[2];
   atmosphere.dataset.air = !level ? "unknown" :
     level === "good" || level === "moderate" ? level : "polluted";
+  atmosphereBands.hidden = !category;
+  for (const band of atmosphereBands.querySelectorAll("[data-band]")) {
+    band.classList.toggle("is-current", band.dataset.band === level);
+  }
   atmosphereScore.textContent = category ? reading.aqi : "—";
   atmosphereCategory.textContent = category?.[1] ??
     (capitalAqiLoading ? "Loading AQI…" : name ? "AQI unavailable" : "Choose a capital");
@@ -208,6 +227,7 @@ pauseAtmosphere.addEventListener("click", () => {
 
 useLocation.addEventListener("click", findNearestCapital);
 capitalAqiSearch.addEventListener("input", renderCapitalAqi);
+capitalAqiSort.addEventListener("change", renderCapitalAqi);
 refreshCapitalAqi.addEventListener("click", loadCapitalAqi);
 document.addEventListener("airwatch:capital", () => {
   renderSelectedAqi();

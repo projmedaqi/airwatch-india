@@ -14,15 +14,17 @@
 <script src="/analysis.js" defer></script>
 <script src="/capital-aqi.js" defer></script>
 <script src="/district-aqi.js" defer></script>
+<script src="/navigation.js" defer></script>
 </head>
 <body>
-<header>
+<a class="skip-link" href="#main-content">Skip to dashboard</a>
+<header class="site-header">
   <div class="wrap brand">
     <a class="wordmark" href="#page-title"><span class="mark" aria-hidden="true">≋</span> AirWatch India</a>
     <nav aria-label="Dashboard"><a href="#capitals-title">Map</a><a href="#capital-aqi-title">Capitals</a><a href="#district-aqi-title">Districts</a><a href="#analysis-title">Trends</a><a href="#readings-title">Stations</a><a href="#sources-title">Sources</a></nav>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="main-content" tabindex="-1">
 <section class="intro" id="air-atmosphere" data-air="unknown" aria-labelledby="page-title">
   <div class="atmosphere-scene" aria-hidden="true">
     <div class="atmosphere-clean"></div>
@@ -47,6 +49,13 @@
       <p class="atmosphere-scale">Modeled US AQI</p>
       <p id="atmosphere-score" class="atmosphere-score">—</p>
       <p id="atmosphere-category">Loading AQI…</p>
+      <div id="atmosphere-bands" class="atmosphere-bands" aria-hidden="true" hidden>
+        <div class="aqi-segments">
+          <span data-band="good"></span><span data-band="moderate"></span><span data-band="sensitive"></span>
+          <span data-band="unhealthy"></span><span data-band="very-unhealthy"></span><span data-band="hazardous"></span>
+        </div>
+        <div class="aqi-endpoints"><span>Good</span><span>Hazardous</span></div>
+      </div>
       <p id="atmosphere-time" class="atmosphere-time"></p>
     </div>
     <button id="pause-atmosphere" type="button" aria-pressed="false" hidden>Pause motion</button>
@@ -58,14 +67,19 @@
     <span class="feature-label"><strong>Capitals map</strong><span>Explore by city</span></span>
     <span class="feature-arrow" aria-hidden="true"></span>
   </a>
-  <a class="feature-card feature-trends" href="#analysis-title">
-    <span class="feature-preview preview-trends" aria-hidden="true"></span>
-    <span class="feature-label"><strong>PM2.5 trends</strong><span>Daily and monthly</span></span>
-    <span class="feature-arrow" aria-hidden="true"></span>
-  </a>
   <a class="feature-card feature-nearby" href="#capital-aqi-title">
     <span class="feature-preview preview-nearby" aria-hidden="true"></span>
     <span class="feature-label"><strong>Capital AQI</strong><span>Compare 37 locations</span></span>
+    <span class="feature-arrow" aria-hidden="true"></span>
+  </a>
+  <a class="feature-card feature-districts" href="#district-aqi-title">
+    <span class="feature-preview preview-districts" aria-hidden="true"></span>
+    <span class="feature-label"><strong>District AQI</strong><span>Browse by state or territory</span></span>
+    <span class="feature-arrow" aria-hidden="true"></span>
+  </a>
+  <a class="feature-card feature-trends" href="#analysis-title">
+    <span class="feature-preview preview-trends" aria-hidden="true"></span>
+    <span class="feature-label"><strong>PM2.5 trends</strong><span>Charts and pollution calendar</span></span>
     <span class="feature-arrow" aria-hidden="true"></span>
   </a>
 </nav>
@@ -102,7 +116,7 @@
   <small id="outline-credit" class="map-credit">Outline view · <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Map pins show capital locations.</small>
   <small id="street-credit" class="map-credit" hidden>Map pins show capital locations. Select one to view available readings.</small>
 </section>
-<section class="panel" aria-labelledby="capital-aqi-title">
+<section class="panel readings-panel" aria-labelledby="capital-aqi-title">
   <div class="panel-head">
     <h2 id="capital-aqi-title">AQI across Indian capitals</h2>
     <button id="refresh-capital-aqi" class="secondary" type="button">Refresh AQI</button>
@@ -117,7 +131,10 @@
     <div id="nearby-result" role="status" aria-atomic="true"></div>
   </div>
   <p id="capital-aqi-status" role="status">Loading capital AQI…</p>
-  <label class="capital-search">Find a capital or region<input id="capital-aqi-search" type="search" placeholder="e.g. Mumbai or Maharashtra"></label>
+  <div class="filters aqi-filters">
+    <label>Find a capital or region<input id="capital-aqi-search" type="search" placeholder="e.g. Mumbai or Maharashtra"></label>
+    <label>Sort capitals<select id="capital-aqi-sort"><option value="name">Capital name</option><option value="high">Highest AQI</option><option value="low">Lowest AQI</option></select></label>
+  </div>
   <div class="table-wrap capital-aqi-table" tabindex="0" role="region" aria-label="Modeled AQI by capital">
     <table>
       <thead><tr><th scope="col">Capital</th><th scope="col">State or territory</th><th scope="col">Modeled US AQI</th><th scope="col">Model time (IST)</th></tr></thead>
@@ -125,7 +142,7 @@
     </table>
   </div>
 </section>
-<section class="panel" aria-labelledby="district-aqi-title">
+<section class="panel readings-panel" aria-labelledby="district-aqi-title">
   <div class="panel-head">
     <h2 id="district-aqi-title">District AQI across India</h2>
     <button id="district-refresh" class="secondary" type="button" disabled>Refresh district AQI</button>
@@ -134,6 +151,7 @@
   <div class="filters district-filters">
     <label>District state or territory<select id="district-state" disabled><option value="">Choose a state or territory</option></select></label>
     <label>Find a district<input id="district-search" type="search" placeholder="e.g. Pune" disabled></label>
+    <label>Sort districts<select id="district-sort" disabled><option value="name">District name</option><option value="high">Highest AQI</option><option value="low">Lowest AQI</option></select></label>
   </div>
   <p id="district-status" role="status">Loading the district directory…</p>
   <div id="district-table" class="table-wrap capital-aqi-table" tabindex="0" role="region" aria-label="Modeled AQI by district" hidden>
@@ -144,14 +162,15 @@
   </div>
   <small id="district-source" class="map-credit">Concentrations in µg/m³. District names from <a href="https://lgdirectory.gov.in/">LGD</a>. Locations derived from <a href="https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts">NIC district boundaries</a> or <a href="https://www.geonames.org/">GeoNames</a>.</small>
 </section>
-<section class="panel" aria-labelledby="analysis-title">
+<section class="panel trends-panel" aria-labelledby="analysis-title">
   <div class="panel-head">
     <h2 id="analysis-title">PM2.5 trends &amp; calendar</h2>
     <button id="export-history" class="secondary" type="button" disabled>Download CSV</button>
   </div>
   <p id="analysis-status" role="status">Select a capital to explore the trend.</p>
+  <div class="trends-layout">
   <div id="analysis-grid" class="analysis-grid" hidden>
-    <div class="analysis-card">
+    <div class="analysis-card trend-card">
       <h3>Daily and monthly PM2.5</h3>
       <ul class="chart-legend" aria-label="Trend chart legend">
         <li><i class="daily"></i> Daily average</li>
@@ -167,7 +186,7 @@
         <ul id="monthly-values"></ul>
       </details>
     </div>
-    <div class="analysis-card">
+    <div class="analysis-card calendar-card">
       <h3>Pollution calendar</h3>
       <p id="calendar-month"></p>
       <div id="calendar" aria-label="Daily PM2.5 values"></div>
@@ -187,8 +206,9 @@
       </div>
     </details>
   </div>
+  </div>
 </section>
-<section class="panel" aria-labelledby="readings-title">
+<section class="panel readings-panel" aria-labelledby="readings-title">
   <div class="panel-head">
     <h2 id="readings-title" tabindex="-1">Station readings</h2>
     <div class="station-actions">

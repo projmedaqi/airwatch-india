@@ -1,5 +1,6 @@
 const districtState = document.querySelector("#district-state");
 const districtSearch = document.querySelector("#district-search");
+const districtSort = document.querySelector("#district-sort");
 const districtRefresh = document.querySelector("#district-refresh");
 const districtStatus = document.querySelector("#district-status");
 const districtTable = document.querySelector("#district-table");
@@ -15,6 +16,9 @@ function renderDistricts() {
   const query = districtSearch.value.trim().toLocaleLowerCase();
   const towns = districtDirectory.filter(row => row[2] === state);
   const matching = towns.filter(row => row[1].toLocaleLowerCase().includes(query));
+  matching.sort((a, b) =>
+    compareAqi(districtSort.value, districtValues.get(a[0])?.aqi, districtValues.get(b[0])?.aqi, a[1], b[1])
+  );
   districtRows.replaceChildren();
   districtTable.hidden = !state;
   const available = towns.filter(([code]) => Number.isFinite(districtValues.get(code)?.aqi)).length;
@@ -50,6 +54,7 @@ async function refreshDistricts() {
   const state = districtState.value;
   districtValues = new Map();
   districtSearch.disabled = !state;
+  districtSort.disabled = !state;
   districtRefresh.disabled = true;
   districtMessage = state ? `Loading modeled AQI for ${state}…` : "Choose a state or territory to see its districts.";
   renderDistricts();
@@ -94,5 +99,6 @@ districtState.addEventListener("change", () => {
   refreshDistricts();
 });
 districtSearch.addEventListener("input", renderDistricts);
+districtSort.addEventListener("change", renderDistricts);
 districtRefresh.addEventListener("click", refreshDistricts);
 openDistrictDirectory();
