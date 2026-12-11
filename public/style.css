@@ -455,3 +455,151 @@ button { color: #24160d; background: #ffad70; border-color: #ffad70; }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Air motion follows the selected capital’s modeled AQI. */
+.intro {
+  --air-accent: #ffb47c;
+  --air-motion: running;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(255px, .85fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+.intro[data-air="good"] { --air-accent: #a6efb2; border-color: #5b8169; }
+.intro[data-air="moderate"] { --air-accent: #f9d696; }
+.intro[data-air="polluted"] { --air-accent: #ffab80; border-color: #8c614c; }
+.intro-copy { min-width: 0; }
+.intro h1 { font-size: clamp(2.6rem, 5.6vw, 5.55rem); line-height: .96; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.25rem; }
+.hero-actions .intro-link, .hero-actions .nearby-link { position: static; margin: 0; }
+.hero-actions .nearby-link { background: var(--air-accent); }
+.hero-actions .intro-link { color: #f5f3ee; border-color: #a3a6a279; }
+.atmosphere-card {
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  border: 1px solid #e0e6dd50;
+  border-radius: 1rem;
+  background: #111619ed;
+  box-shadow: 0 16px 36px #07090868;
+}
+.atmosphere-card label { color: #d9dfe0; }
+.atmosphere-card select { background: #191f21; padding: .58rem .7rem; font-size: .92rem; }
+#atmosphere-reading { margin-top: .95rem; border-top: 1px solid #a8b3b440; padding-top: .85rem; }
+.intro .atmosphere-scale { color: #c7cfd0; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.intro .atmosphere-score { color: var(--air-accent); font-size: clamp(3rem, 6vw, 5.5rem); font-weight: 810; letter-spacing: -.065em; line-height: 1; font-variant-numeric: tabular-nums; margin-block: .15rem; }
+#atmosphere-category { color: var(--air-accent); font-size: .96rem; font-weight: 740; }
+.intro .atmosphere-time { color: #c7cfd0; font-size: .76rem; margin-top: .4rem; }
+.atmosphere-time:empty { display: none; }
+#pause-atmosphere { margin-top: .8rem; border: 1px solid #717c7c; background: #22292b; color: #edf2ee; padding: .36rem .6rem; font-size: .74rem; }
+#pause-atmosphere[aria-pressed="true"] { border-color: var(--air-accent); color: var(--air-accent); }
+
+.atmosphere-scene, .atmosphere-scene > div, .atmosphere-scene::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.atmosphere-scene { z-index: -1; overflow: hidden; }
+.atmosphere-scene::after {
+  content: "";
+  background: linear-gradient(90deg, #0d1315d9 0%, #11181a6b 53%, #0d131527 100%);
+}
+.atmosphere-clean {
+  opacity: 0;
+  background: #163a2c url("/clean-breeze.webp") 63% 50% / cover no-repeat;
+  transition: opacity .65s ease;
+}
+.intro[data-air="good"] .atmosphere-clean { opacity: 1; }
+.atmosphere-haze { opacity: 0; background: linear-gradient(0deg, #7f382999 0%, #a7744f48 61%, transparent); transition: opacity .55s ease; }
+.intro[data-air="polluted"] .atmosphere-haze { opacity: 1; }
+.atmosphere-haze span {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  height: 42%;
+  top: 14%;
+  background: radial-gradient(ellipse, #d3926478, #a76e481a 46%, transparent 70%);
+}
+.atmosphere-haze span + span { top: 59%; background: radial-gradient(ellipse, #c0865c87, #9e67441f 44%, transparent 71%); }
+.atmosphere-wind span {
+  position: absolute;
+  top: 19%;
+  left: 52%;
+  width: clamp(110px, 29vw, 400px);
+  height: 1px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #e7ffe2c7, transparent);
+  opacity: 0;
+}
+.atmosphere-wind span:nth-child(2) { top: 47%; left: 69%; }
+.atmosphere-wind span:nth-child(3) { top: 78%; left: 37%; }
+.intro[data-air="good"] .atmosphere-wind span { opacity: .4; animation: air-streak 7s ease-in-out var(--motion-delay, 0s) infinite var(--air-motion); }
+.intro[data-air="moderate"] .atmosphere-wind span { opacity: .22; animation: air-streak 11s ease-in-out var(--motion-delay, 0s) infinite var(--air-motion); }
+.atmosphere-wind span:nth-child(2), .atmosphere-haze span + span { --motion-delay: -3s; }
+.atmosphere-wind span:nth-child(3) { --motion-delay: -5s; }
+.atmosphere-particles i {
+  --size: 13px;
+  --period: 9s;
+  --delay: -1s;
+  position: absolute;
+  top: 24%;
+  left: 57%;
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+}
+.atmosphere-particles i:nth-child(2) { top: 15%; left: 86%; --size: 10px; --period: 7s; --delay: -4s; }
+.atmosphere-particles i:nth-child(3) { top: 73%; left: 68%; --size: 8px; --period: 8s; --delay: -6s; }
+.atmosphere-particles i:nth-child(4) { top: 40%; left: 78%; --size: 18px; --period: 11s; --delay: -3s; }
+.atmosphere-particles i:nth-child(5) { top: 57%; left: 68%; --size: 10px; --period: 10s; --delay: -4s; }
+.atmosphere-particles i:nth-child(6) { top: 78%; left: 88%; --size: 12px; --period: 8s; --delay: -2s; }
+.atmosphere-particles i:nth-child(7) { top: 34%; left: 92%; --size: 9px; --period: 12s; --delay: -8s; }
+.atmosphere-particles i:nth-child(8) { top: 10%; left: 70%; --size: 7px; --period: 10s; --delay: -7s; }
+.intro[data-air="good"] .atmosphere-particles i {
+  height: calc(var(--size) * .6);
+  border-radius: 0 95% 0 95%;
+  background: linear-gradient(20deg, #427c50, #d7ff8f);
+  animation: leaf-drift var(--period) var(--delay) ease-in-out infinite var(--air-motion);
+}
+.intro[data-air="polluted"] .atmosphere-particles i {
+  width: calc(var(--size) * .39);
+  height: calc(var(--size) * .39);
+  border-radius: 50%;
+  background: #ffd1a0;
+  box-shadow: 10px 17px 1px #e3ae8c9a, -20px -11px 2px #f7b56a93;
+  animation: dust-drift var(--period) var(--delay) linear infinite var(--air-motion);
+}
+.intro[data-air="polluted"] .atmosphere-haze span { animation: haze-drift 9s ease-in-out var(--motion-delay, 0s) infinite alternate var(--air-motion); }
+.intro[data-paused="true"] { --air-motion: paused; }
+
+@keyframes air-streak {
+  0%, 100% { transform: translateX(27%) rotate(-7deg); opacity: 0; }
+  44% { opacity: .48; }
+  88% { transform: translateX(-75%) rotate(-7deg); opacity: 0; }
+}
+@keyframes leaf-drift {
+  0% { transform: translate(7vw, -2vh) rotate(9deg); opacity: 0; }
+  25% { opacity: .86; }
+  56% { transform: translate(-7vw, 3vh) rotate(105deg); }
+  78% { opacity: .7; }
+  100% { transform: translate(-25vw, 8vh) rotate(224deg); opacity: 0; }
+}
+@keyframes dust-drift {
+  0% { transform: translate(8vw, 1vh); opacity: 0; }
+  33% { opacity: .7; }
+  70% { opacity: .51; }
+  100% { transform: translate(-24vw, -4vh); opacity: 0; }
+}
+@keyframes haze-drift {
+  from { transform: translateX(8%) scale(.95); }
+  to { transform: translateX(-10%) scale(1.12); }
+}
+
+@media (max-width: 740px) {
+  .intro { grid-template-columns: minmax(0, 1fr); padding: clamp(1.1rem, 4.25vw, 2rem); }
+  .intro h1 { margin-top: .3rem; }
+  .atmosphere-card { width: min(100%, 32rem); }
+  .atmosphere-scene::after { background: linear-gradient(90deg,#0e1719da,#10191c38); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atmosphere-scene, .atmosphere-scene * { animation: none !important; transition: none !important; }
+  #pause-atmosphere { display: none; }
+}

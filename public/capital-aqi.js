@@ -14,17 +14,23 @@ let capitalAqiLoading = true;
 let capitalAqi = new Map();
 let capitalAqiUnavailable = false;
 
+const aqiCategories = [
+  [50, "Good", "good"],
+  [100, "Moderate", "moderate"],
+  [150, "Unhealthy for sensitive groups", "sensitive"],
+  [200, "Unhealthy", "unhealthy"],
+  [300, "Very unhealthy", "very-unhealthy"],
+  [Infinity, "Hazardous", "hazardous"],
+];
+
+function aqiCategory(value) {
+  return Number.isFinite(value) ? aqiCategories.find(([limit]) => value <= limit) : null;
+}
+
 function aqiBadge(value) {
-  if (!Number.isFinite(value)) return document.createTextNode("Unavailable");
-  const categories = [
-    [50, "Good", "good"],
-    [100, "Moderate", "moderate"],
-    [150, "Unhealthy for sensitive groups", "sensitive"],
-    [200, "Unhealthy", "unhealthy"],
-    [300, "Very unhealthy", "very-unhealthy"],
-    [Infinity, "Hazardous", "hazardous"],
-  ];
-  const [, category, level] = categories.find(([limit]) => value <= limit);
+  const categoryInfo = aqiCategory(value);
+  if (!categoryInfo) return document.createTextNode("Unavailable");
+  const [, category, level] = categoryInfo;
   const badge = document.createElement("span");
   badge.className = "aqi-badge";
   badge.dataset.level = level;
@@ -151,12 +157,60 @@ async function loadCapitalAqi() {
   } finally {
     capitalAqiLoading = false;
     renderCapitalAqi();
+    renderAtmosphere();
     refreshCapitalAqi.disabled = false;
   }
 }
 
+const atmosphere = document.querySelector("#air-atmosphere");
+const atmosphereCapital = document.querySelector("#atmosphere-capital");
+const atmosphereScore = document.querySelector("#atmosphere-score");
+const atmosphereCategory = document.querySelector("#atmosphere-category");
+const atmosphereTime = document.querySelector("#atmosphere-time");
+const pauseAtmosphere = document.querySelector("#pause-atmosphere");
+
+function renderAtmosphere() {
+  const name = capitalSelect.value;
+  atmosphereCapital.value = name;
+  const reading = capitalAqi.get(name);
+  const category = aqiCategory(reading?.aqi);
+  const time = modelTime(reading?.time);
+  const level = category?.[2];
+  atmosphere.dataset.air = !level ? "unknown" :
+    level === "good" || level === "moderate" ? level : "polluted";
+  atmosphereScore.textContent = category ? reading.aqi : "—";
+  atmosphereCategory.textContent = category?.[1] ??
+    (capitalAqiLoading ? "Loading AQI…" : name ? "AQI unavailable" : "Choose a capital");
+  atmosphereTime.textContent = time ?
+    `${capitalAqiUnavailable ? "Last available model" : "Model time"} · ${time} IST` : "";
+  pauseAtmosphere.hidden = !category;
+}
+
+capitalLocations.then(cities => {
+  atmosphereCapital.replaceChildren(new Option("Choose a capital", ""),
+    ...cities.map(city => new Option(city.name, city.name)));
+  atmosphereCapital.disabled = false;
+  renderAtmosphere();
+}).catch(() => {
+  atmosphereCapital.replaceChildren(new Option("Capitals unavailable", ""));
+  renderAtmosphere();
+});
+
+atmosphereCapital.addEventListener("change", () => {
+  capitalSelect.value = atmosphereCapital.value;
+  capitalSelect.dispatchEvent(new Event("change"));
+});
+pauseAtmosphere.addEventListener("click", () => {
+  const paused = pauseAtmosphere.getAttribute("aria-pressed") === "true";
+  pauseAtmosphere.setAttribute("aria-pressed", String(!paused));
+  atmosphere.dataset.paused = String(!paused);
+});
+
 useLocation.addEventListener("click", findNearestCapital);
 capitalAqiSearch.addEventListener("input", renderCapitalAqi);
 refreshCapitalAqi.addEventListener("click", loadCapitalAqi);
-document.addEventListener("airwatch:capital", renderSelectedAqi);
+document.addEventListener("airwatch:capital", () => {
+  renderSelectedAqi();
+  renderAtmosphere();
+});
 loadCapitalAqi();

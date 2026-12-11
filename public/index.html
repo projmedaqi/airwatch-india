@@ -23,13 +23,34 @@
   </div>
 </header>
 <main class="wrap">
-<section class="intro" aria-labelledby="page-title">
+<section class="intro" id="air-atmosphere" data-air="unknown" aria-labelledby="page-title">
+  <div class="atmosphere-scene" aria-hidden="true">
+    <div class="atmosphere-clean"></div>
+    <div class="atmosphere-haze"><span></span><span></span></div>
+    <div class="atmosphere-wind"><span></span><span></span><span></span></div>
+    <div class="atmosphere-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
   <div class="intro-copy">
     <h1 id="page-title">Air quality<br>across India</h1>
-    <p>Check current modeled AQI for 37 capital locations and explore how PM2.5 changes over time.</p>
-    <a class="intro-link" href="#capitals-title">Explore the map <span class="intro-arrow" aria-hidden="true"></span></a>
+    <p>See current modeled AQI for capitals and districts. Compare how PM2.5 changes over time.</p>
+    <div class="hero-actions">
+      <a class="nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
+      <a class="intro-link" href="#capitals-title">Explore the map <span class="intro-arrow" aria-hidden="true"></span></a>
+    </div>
   </div>
-  <a class="nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
+  <aside class="atmosphere-card" aria-label="Capital air quality preview">
+    <label for="atmosphere-capital">Selected capital</label>
+    <select id="atmosphere-capital" disabled>
+      <option value="">Loading capitals…</option>
+    </select>
+    <div id="atmosphere-reading" role="status" aria-atomic="true">
+      <p class="atmosphere-scale">Modeled US AQI</p>
+      <p id="atmosphere-score" class="atmosphere-score">—</p>
+      <p id="atmosphere-category">Loading AQI…</p>
+      <p id="atmosphere-time" class="atmosphere-time"></p>
+    </div>
+    <button id="pause-atmosphere" type="button" aria-pressed="false" hidden>Pause motion</button>
+  </aside>
 </section>
 <nav class="feature-links" aria-label="Explore AirWatch India">
   <a class="feature-card feature-map" href="#capitals-title">
