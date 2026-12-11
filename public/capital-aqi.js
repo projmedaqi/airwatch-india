@@ -8,6 +8,8 @@ const aqiTime = new Intl.DateTimeFormat("en-IN", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata",
 });
 const useLocation = document.querySelector("#use-location");
+const heroLocation = document.querySelector("#hero-location");
+const heroLocationStatus = document.querySelector("#hero-location-status");
 const nearbyResult = document.querySelector("#nearby-result");
 const distanceFormat = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
 let nearestCapital = null;
@@ -92,13 +94,17 @@ function modelTime(time) {
   return Number.isFinite(timestamp) ? aqiTime.format(timestamp) : "";
 }
 
+function formatCapitalDistance(km) {
+  return km < 0.1 ? "<0.1" : distanceFormat.format(km);
+}
+
 function renderNearestAqi() {
   if (!nearestCapital) return;
   const { name, km } = nearestCapital;
   const current = capitalAqi.get(name);
   const time = modelTime(current?.time);
   const location = document.createElement("strong");
-  location.textContent = `${name} · ${km < 0.1 ? "<0.1" : distanceFormat.format(km)} km away`;
+  location.textContent = `${name} · ${formatCapitalDistance(km)} km away`;
   const reading = document.createElement("span");
   reading.append("Modeled US AQI: ", capitalAqiLoading ? "Loading…" : aqiBadge(current?.aqi));
   if (!capitalAqiLoading && time) reading.append(` · ${time} IST`);
@@ -120,15 +126,22 @@ function nearestCapitalTo(coords, cities) {
   return nearest;
 }
 
-async function findNearestCapital() {
+async function findNearestCapital(event) {
+  const fromHero = event.currentTarget === heroLocation;
+  function showLocationStatus(text) {
+    nearbyResult.textContent = text;
+    if (fromHero) heroLocationStatus.textContent = text;
+  }
   nearestCapital = null;
+  heroLocationStatus.textContent = "";
   if (!navigator.geolocation) {
-    nearbyResult.textContent = "Location is unavailable in this browser. Search by capital or region below.";
+    showLocationStatus("Location is unavailable in this browser. Choose a capital manually.");
     return;
   }
 
   useLocation.disabled = true;
-  nearbyResult.textContent = "Waiting for your location…";
+  heroLocation.disabled = true;
+  showLocationStatus("Waiting for your location…");
   try {
     const { coords } = await new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000, maximumAge: 60000 });
@@ -137,13 +150,18 @@ async function findNearestCapital() {
     if (!nearestCapital) throw new Error("No capital locations");
     capitalSelect.value = nearestCapital.name;
     capitalSelect.dispatchEvent(new Event("change"));
+    if (fromHero) {
+      const { name, km } = nearestCapital;
+      heroLocationStatus.textContent = `Nearest listed capital · ${name} · ${formatCapitalDistance(km)} km`;
+    }
     renderNearestAqi();
   } catch (error) {
-    nearbyResult.textContent = error.code === 1
-      ? "Location permission was denied. You can still search by capital or region below."
-      : "Couldn’t determine the nearest capital. Try again or search by capital or region.";
+    showLocationStatus(error.code === 1
+      ? "Location permission was denied. You can still choose a capital manually."
+      : "Couldn’t determine the nearest capital. Try again or choose one manually.");
   } finally {
     useLocation.disabled = false;
+    heroLocation.disabled = false;
   }
 }
 
@@ -191,6 +209,7 @@ function renderAtmosphere() {
   const category = aqiCategory(reading?.aqi);
   const time = modelTime(reading?.time);
   const level = category?.[2];
+  atmosphere.dataset.severity = level ?? "unknown";
   atmosphere.dataset.air = !level ? "unknown" :
     level === "good" || level === "moderate" ? level : "polluted";
   atmosphereBands.hidden = !category;
@@ -226,6 +245,7 @@ pauseAtmosphere.addEventListener("click", () => {
 });
 
 useLocation.addEventListener("click", findNearestCapital);
+heroLocation.addEventListener("click", findNearestCapital);
 capitalAqiSearch.addEventListener("input", renderCapitalAqi);
 capitalAqiSort.addEventListener("change", renderCapitalAqi);
 refreshCapitalAqi.addEventListener("click", loadCapitalAqi);

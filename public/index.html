@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AirWatch India</title>
+<link rel="preload" href="/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="/style.css">
@@ -29,16 +30,18 @@
   <div class="atmosphere-scene" aria-hidden="true">
     <div class="atmosphere-clean"></div>
     <div class="atmosphere-haze"><span></span><span></span></div>
+    <div class="atmosphere-danger"><span></span><span></span><span></span></div>
     <div class="atmosphere-wind"><span></span><span></span><span></span></div>
     <div class="atmosphere-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="intro-copy">
-    <h1 id="page-title">Air quality<br>across India</h1>
-    <p>See current modeled AQI for capitals and districts. Compare how PM2.5 changes over time.</p>
+    <h1 id="page-title">India’s air<br><span>in motion</span></h1>
+    <p>Check modeled air quality where you live. Explore India’s capitals, districts, and PM2.5 trends.</p>
     <div class="hero-actions">
-      <a class="nearby-link" href="#use-location">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></a>
+      <button class="nearby-link" id="hero-location" type="button">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></button>
       <a class="intro-link" href="#capitals-title">Explore the map <span class="intro-arrow" aria-hidden="true"></span></a>
     </div>
+    <p id="hero-location-status" role="status"></p>
   </div>
   <aside class="atmosphere-card" aria-label="Capital air quality preview">
     <label for="atmosphere-capital">Selected capital</label>
@@ -58,7 +61,7 @@
       </div>
       <p id="atmosphere-time" class="atmosphere-time"></p>
     </div>
-    <button id="pause-atmosphere" type="button" aria-pressed="false" hidden>Pause motion</button>
+    <button id="pause-atmosphere" type="button" aria-pressed="false" hidden><span aria-hidden="true" class="motion-icon"></span> Pause motion</button>
   </aside>
 </section>
 <nav class="feature-links" aria-label="Explore AirWatch India">
