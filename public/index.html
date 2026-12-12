@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AirWatch India</title>
-<link rel="preload" href="/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="/style.css">
@@ -16,8 +15,6 @@
 <script src="/capital-aqi.js" defer></script>
 <script src="/district-aqi.js" defer></script>
 <script src="/navigation.js" defer></script>
-<link rel="stylesheet" href="/orbit.css">
-<script src="/orbit.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to dashboard</a>
@@ -28,80 +25,34 @@
   </div>
 </header>
 <main class="wrap" id="main-content" tabindex="-1">
-<section class="intro" id="air-atmosphere" data-air="unknown" aria-labelledby="page-title">
-  <div class="atmosphere-scene" aria-hidden="true">
-    <div class="atmosphere-clean"></div>
-    <div class="atmosphere-haze"><span></span><span></span></div>
-    <div class="cosmos"><div class="planet">
-      <canvas width="1200" height="1200"></canvas>
-      <svg viewBox="0 0 600 600" class="orbits">
-        <ellipse rx="354" ry="90" cx="300" cy="300" transform="rotate(-26 300 300)"/>
-        <ellipse rx="348" ry="125" cx="300" cy="300" transform="rotate(33 300 300)"/>
-        <ellipse class="satellite" rx="354" ry="90" cx="300" cy="300" transform="rotate(-26 300 300)" pathLength="1000"/>
-      </svg>
-      <span class="beacon" hidden></span>
-    </div></div>
-    <div class="atmosphere-danger"><span></span><span></span><span></span></div>
-    <div class="atmosphere-wind"><span></span><span></span><span></span></div>
-    <div class="atmosphere-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  </div>
-  <div class="intro-copy">
-    <div class="kicker">Air quality monitor</div>
-    <h1 id="page-title">India’s air<br><span>in motion</span></h1>
-    <p>Track air quality across India’s capitals and districts. Explore local AQI and PM2.5 trends.</p>
-    <div class="hero-actions">
-      <button class="nearby-link" id="hero-location" type="button">Find AQI near me <span class="intro-arrow" aria-hidden="true"></span></button>
-      <a class="intro-link" href="#capitals-title">Explore the map <span class="intro-arrow" aria-hidden="true"></span></a>
+<section id="air-atmosphere" aria-labelledby="page-title">
+  <div class="city-bar">
+    <h1 id="page-title">Air quality in <span id="city-name">India</span></h1>
+    <div class="city-tools">
+      <select id="atmosphere-capital" aria-label="Choose a capital" disabled><option>Loading capitals…</option></select>
+      <button id="hero-location" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 0v4M12 20v4M0 12h4M20 12h4"/></svg>Use my location</button>
     </div>
-    <p id="hero-location-status" role="status"></p>
   </div>
-  <aside class="atmosphere-card" aria-label="Capital air quality preview">
-    <label for="atmosphere-capital">Selected capital</label>
-    <select id="atmosphere-capital" disabled>
-      <option value="">Loading capitals…</option>
-    </select>
+  <p id="hero-location-status" role="status"></p>
+  <div class="overview">
     <div id="atmosphere-reading" role="status" aria-atomic="true">
-      <p class="atmosphere-scale">Modeled US AQI</p>
-      <p id="atmosphere-score" class="atmosphere-score">—</p>
-      <p id="atmosphere-category">Loading AQI…</p>
-      <div id="atmosphere-bands" class="atmosphere-bands" aria-hidden="true" hidden>
-        <div class="aqi-segments">
-          <span data-band="good"></span><span data-band="moderate"></span><span data-band="sensitive"></span>
-          <span data-band="unhealthy"></span><span data-band="very-unhealthy"></span><span data-band="hazardous"></span>
-        </div>
-        <div class="aqi-endpoints"><span>Good</span><span>Hazardous</span></div>
+      <div class="meta">Modeled US AQI <span id="atmosphere-time"></span></div>
+      <div class="score-line">
+        <strong id="atmosphere-score">—</strong>
+        <div><h2 id="atmosphere-category">Loading AQI…</h2><p id="advice"></p></div>
       </div>
-      <p id="atmosphere-time" class="atmosphere-time"></p>
+      <div id="atmosphere-bands" hidden aria-hidden="true">
+        <div class="scale"><i></i></div>
+        <div class="ticks"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span><span>500+</span></div>
+      </div>
     </div>
-    <button id="pause-atmosphere" type="button" aria-pressed="false"><span aria-hidden="true" class="motion-icon"></span> Pause motion</button>
-  </aside>
+    <div class="concentrations">
+      <div class="pollutant-head"><h2>Major air pollutants</h2><small>Concentration in µg/m³</small></div>
+      <dl id="pollutants"></dl>
+      <small>Source · <a href="https://open-meteo.com/en/docs/air-quality-api">Open-Meteo / CAMS</a></small>
+    </div>
+  </div>
 </section>
-<nav class="feature-links" aria-label="Explore AirWatch India">
-  <a class="feature-card feature-map" href="#capitals-title">
-    <span class="feature-preview preview-map" aria-hidden="true"><img src="/india-outline.svg" alt="" width="630" height="600"></span>
-    <span class="feature-label"><strong>Capitals map</strong><span>Explore by city</span></span>
-    <span class="feature-arrow" aria-hidden="true"></span>
-  </a>
-  <a class="feature-card feature-nearby" href="#capital-aqi-title">
-    <span class="feature-preview preview-nearby" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><path d="M10 125v-24l8 -4 7 4v24m-7 0v-28m-8 4 8 4 7-4"/><path d="M27 125v-32l8 -4 7 4v32m-7 0v-36m-8 4 8 4 7-4"/><path d="M44 125v-47l8 -4 7 4v47m-7 0v-51m-8 4 8 4 7-4"/><path d="M61 125v-32l8 -4 7 4v32m-7 0v-36m-8 4 8 4 7-4"/><path d="M78 125v-55l8 -4 7 4v55m-7 0v-59m-8 4 8 4 7-4"/><path d="M95 125v-48l8 -4 7 4v48m-7 0v-52m-8 4 8 4 7-4"/><path d="M112 125v-67l8 -4 7 4v67m-7 0v-71m-8 4 8 4 7-4"/><path d="M129 125v-51l8 -4 7 4v51m-7 0v-55m-8 4 8 4 7-4"/><path d="M146 125v-65l8 -4 7 4v65m-7 0v-69m-8 4 8 4 7-4"/><path d="M163 125v-87l8 -4 7 4v87m-7 0v-91m-8 4 8 4 7-4"/><path d="M180 125v-66l8 -4 7 4v66m-7 0v-70m-8 4 8 4 7-4"/><path d="M197 125v-99l8 -4 7 4v99m-7 0v-103m-8 4 8 4 7-4"/><path d="M214 125v-70l8 -4 7 4v70m-7 0v-74m-8 4 8 4 7-4"/><path d="M231 125v-59l8 -4 7 4v59m-7 0v-63m-8 4 8 4 7-4"/><path d="M248 125v-74l8 -4 7 4v74m-7 0v-78m-8 4 8 4 7-4"/><path d="M265 125v-54l8 -4 7 4v54m-7 0v-58m-8 4 8 4 7-4"/><path d="M282 125v-39l8 -4 7 4v39m-7 0v-43m-8 4 8 4 7-4"/></svg></span>
-    <span class="feature-label"><strong>Capital AQI</strong><span>Compare 37 locations</span></span>
-    <span class="feature-arrow" aria-hidden="true"></span>
-  </a>
-  <a class="feature-card feature-districts" href="#district-aqi-title">
-    <span class="feature-preview preview-districts" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><path d="M68 105l110 -39 103 39 -103 40Z" fill="#092536" opacity="0.4"/><path d="M68 88l110 -39 103 39 -103 40Z" fill="#092536" opacity="0.6"/><path d="M68 71l110 -39 103 39 -103 40Z" fill="#092536" opacity="0.8"/><path d="M68 54l110 -39 103 39 -103 40Z" fill="#092536" opacity="1"/><path d="M90 46.2l103 40M88.6 62l110 -39" opacity=".55"/><path d="M112 38.4l103 40M109.2 70l110 -39" opacity=".55"/><path d="M134 30.6l103 40M129.8 78l110 -39" opacity=".55"/><path d="M156 22.8l103 40M150.4 86l110 -39" opacity=".55"/></svg></span>
-    <span class="feature-label"><strong>District AQI</strong><span>Browse by state or territory</span></span>
-    <span class="feature-arrow" aria-hidden="true"></span>
-  </a>
-  <a class="feature-card feature-trends" href="#analysis-title">
-    <span class="feature-preview preview-trends" aria-hidden="true"><svg viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><path transform="translate(0 0)" opacity="1.0" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 3)" opacity="0.915" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 6)" opacity="0.83" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 9)" opacity="0.745" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 12)" opacity="0.6599999999999999" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 15)" opacity="0.575" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 18)" opacity="0.49" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 21)" opacity="0.4049999999999999" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 24)" opacity="0.31999999999999995" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 27)" opacity="0.235" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/><path transform="translate(0 30)" opacity="0.1499999999999999" d="M-5 86Q45 98 79 68T132 67T190 45T249 47T310 18"/></svg></span>
-    <span class="feature-label"><strong>PM2.5 trends</strong><span>Charts and pollution calendar</span></span>
-    <span class="feature-arrow" aria-hidden="true"></span>
-  </a>
-</nav>
-<div class="feed">
-  <p id="status" role="status" data-source="loading">Loading government feed…</p>
-  <button id="refresh" type="button">Refresh station feed</button>
-</div>
 <section class="panel capitals" aria-labelledby="capitals-title">
   <div class="panel-head">
     <h2 id="capitals-title">India air quality map</h2>
@@ -231,6 +182,10 @@
       <button class="secondary" id="reset" type="button" disabled>Clear filters</button>
     </div>
   </div>
+  <div class="feed">
+  <p id="status" role="status" data-source="loading">Loading government feed…</p>
+  <button id="refresh" type="button">Refresh station feed</button>
+</div>
   <p id="station-source" class="map-intro"></p>
   <div class="filters">
     <label>Find a station<input id="search" type="search" placeholder="City, station or state"></label>
@@ -254,6 +209,7 @@
 <section class="panel" aria-labelledby="sources-title">
   <h2 id="sources-title">Data sources</h2>
   <div class="source-list">
+    <a href="https://www.airnow.gov/aqi/aqi-basics/">US AQI categories <span>AirNow health guidance ↗</span></a>
     <a href="https://www.aqi.in/in/dashboard/india">AQI India <span>India dashboard ↗</span></a>
     <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Government live data <span>Real-time air quality dataset ↗</span></a>
     <a href="https://www.data.gov.in/search?title=air%20quality">Government historical data <span>Browse air quality datasets ↗</span></a>
@@ -261,7 +217,7 @@
     <a href="https://www.aqi.in/in/terms-and-condition">AQI India terms <span>Data usage terms ↗</span></a>
   </div>
 </section>
-<footer>Source <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Data.gov.in · Central Pollution Control Board</a><br>Reported averages are pollutant measurements. This dashboard does not calculate an overall AQI.</footer>
+<footer>Source <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Data.gov.in · Central Pollution Control Board</a><br>Station averages are pollutant measurements. Capital and district AQI values come from Open-Meteo / CAMS.</footer>
 </main>
 </body>
 </html>

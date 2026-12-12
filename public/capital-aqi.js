@@ -200,7 +200,18 @@ const atmosphereScore = document.querySelector("#atmosphere-score");
 const atmosphereBands = document.querySelector("#atmosphere-bands");
 const atmosphereCategory = document.querySelector("#atmosphere-category");
 const atmosphereTime = document.querySelector("#atmosphere-time");
-const pauseAtmosphere = document.querySelector("#pause-atmosphere");
+const advice = {
+  good: "Enjoy your usual outdoor activities.",
+  moderate: "If you’re sensitive to air pollution, consider taking breaks outdoors.",
+  sensitive: "Sensitive groups should limit prolonged outdoor exercise.",
+  unhealthy: "Reduce strenuous outdoor activity, especially if you have heart or lung disease.",
+  "very-unhealthy": "Avoid strenuous outdoor activity. Sensitive groups should stay indoors.",
+  hazardous: "Avoid outdoor activity and keep indoor air as clean as possible."
+};
+const pollutantFields = [
+  ["pm2_5","PM2.5"], ["pm10","PM10"], ["ozone","O₃"],
+  ["nitrogen_dioxide","NO₂"], ["sulphur_dioxide","SO₂"], ["carbon_monoxide","CO"]
+];
 
 function renderAtmosphere() {
   const name = capitalSelect.value;
@@ -210,11 +221,26 @@ function renderAtmosphere() {
   const time = modelTime(reading?.time);
   const level = category?.[2];
   atmosphere.dataset.severity = level ?? "unknown";
-  atmosphere.dataset.air = !level ? "unknown" :
-    level === "good" || level === "moderate" ? level : "polluted";
+  document.querySelector("#city-name").textContent = name || "India";
+  document.querySelector("#advice").textContent = advice[level] || "";
+  const pollutants = document.querySelector("#pollutants");
+  pollutants.replaceChildren();
+  for (const [key, label] of pollutantFields) {
+    const tile = document.createElement("div");
+    const term = document.createElement("dt");
+    const value = document.createElement("dd");
+    term.textContent = label;
+    value.textContent = reading?.pollutants?.[key] ?? "—";
+    tile.append(term, value);
+    pollutants.append(tile);
+  }
   atmosphereBands.hidden = !category;
-  for (const band of atmosphereBands.querySelectorAll("[data-band]")) {
-    band.classList.toggle("is-current", band.dataset.band === level);
+  if (category) {
+    const index = aqiCategories.indexOf(category);
+    const low = index ? aqiCategories[index-1][0] : 0;
+    const high = Math.min(category[0], 500);
+    const fraction = Math.min(1, (reading.aqi-low)/(high-low));
+    atmosphereBands.style.setProperty("--position", (index+fraction)*100/6+"%");
   }
   atmosphereScore.textContent = category ? reading.aqi : "—";
   atmosphereCategory.textContent = category?.[1] ??
@@ -237,18 +263,13 @@ atmosphereCapital.addEventListener("change", () => {
   capitalSelect.value = atmosphereCapital.value;
   capitalSelect.dispatchEvent(new Event("change"));
 });
-pauseAtmosphere.addEventListener("click", () => {
-  const paused = pauseAtmosphere.getAttribute("aria-pressed") === "true";
-  pauseAtmosphere.setAttribute("aria-pressed", String(!paused));
-  atmosphere.dataset.paused = String(!paused);
-});
-
 useLocation.addEventListener("click", findNearestCapital);
 heroLocation.addEventListener("click", findNearestCapital);
 capitalAqiSearch.addEventListener("input", renderCapitalAqi);
 capitalAqiSort.addEventListener("change", renderCapitalAqi);
 refreshCapitalAqi.addEventListener("click", loadCapitalAqi);
 document.addEventListener("airwatch:capital", () => {
+  heroLocationStatus.textContent = "";
   renderSelectedAqi();
   renderAtmosphere();
 });

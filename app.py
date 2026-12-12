@@ -14,7 +14,7 @@ from urllib.request import HTTPRedirectHandler, build_opener
 PUBLIC = Path(__file__).resolve().parent / "public"
 FEED = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
 MODELED_AQI_FEED = "https://air-quality-api.open-meteo.com/v1/air-quality"
-DISTRICT_POLLUTANTS = ("pm2_5", "pm10", "nitrogen_dioxide", "ozone", "sulphur_dioxide", "carbon_monoxide")
+MODELED_POLLUTANTS = ("pm2_5", "pm10", "nitrogen_dioxide", "ozone", "sulphur_dioxide", "carbon_monoxide")
 
 
 @lru_cache(maxsize=1)
@@ -93,7 +93,7 @@ def get_modeled_aqi(coordinates, pollutants=()):
 
 def get_capital_aqi():
     capitals = json.loads((PUBLIC / "capitals.json").read_text(encoding="utf-8"))
-    values = get_modeled_aqi([city["coordinates"] for city in capitals])
+    values = get_modeled_aqi([city["coordinates"] for city in capitals], MODELED_POLLUTANTS)
     return {
         "source": "Open-Meteo / CAMS", "scale": "US AQI", "timezone": "Asia/Kolkata",
         "capitals": [
@@ -105,7 +105,7 @@ def get_capital_aqi():
 
 def get_district_aqi(districts):
     points = [row[3] for row in districts if row[3] is not None]
-    values = iter(get_modeled_aqi(points, DISTRICT_POLLUTANTS))
+    values = iter(get_modeled_aqi(points, MODELED_POLLUTANTS))
     return {
         "source": "Open-Meteo / CAMS", "scale": "US AQI", "timezone": "Asia/Kolkata",
         "districts": [
