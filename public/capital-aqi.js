@@ -221,7 +221,6 @@ function renderAtmosphere() {
     (capitalAqiLoading ? "Loading AQI…" : name ? "AQI unavailable" : "Choose a capital");
   atmosphereTime.textContent = time ?
     `${capitalAqiUnavailable ? "Last available model" : "Model time"} · ${time} IST` : "";
-  pauseAtmosphere.hidden = !category;
 }
 
 capitalLocations.then(cities => {

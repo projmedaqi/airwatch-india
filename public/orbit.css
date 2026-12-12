@@ -1,0 +1,99 @@
+:root {
+  --accent:#62edff;
+  --border:#263650;
+  --muted:#adbed4;
+  background:#050913;
+  color:#f2f8ff;
+}
+.wrap {width:min(1320px,95%)}
+.site-header {background:#050913eb;border-color:#17253c}
+.brand .mark {color:var(--accent);background:none;width:36px;filter:drop-shadow(0 0 10px #38e7ff70)}
+.mark svg {width:100%}
+.brand .wordmark {font-size:1.24rem;letter-spacing:-.045em;color:white}
+.wordmark b {color:var(--accent);margin-left:-.32rem}
+.site-header nav a:hover,.site-header nav a[aria-current] {background:#103448;color:var(--accent)}
+:focus-visible,header :focus-visible,.intro :focus-visible {outline-color:var(--accent)}
+#air-atmosphere {
+  background:radial-gradient(ellipse at 58% 58%,#0d2454,transparent 59%),#060e20;
+  border-color:#273e60;
+  grid-template-columns:1fr clamp(250px,23vw,308px);
+  padding:clamp(26px,4vw,62px);
+  min-height:clamp(485px,42vw,585px);
+  --air-accent:#63efff;
+}
+#air-atmosphere[data-air=good] {--air-accent:#86ffbe}
+#air-atmosphere[data-air=moderate] {--air-accent:#ffdc76}
+#air-atmosphere[data-severity=sensitive] {--air-accent:#ffaf73}
+#air-atmosphere[data-severity=unhealthy] {--air-accent:#ff858e}
+#air-atmosphere:is([data-severity=very-unhealthy],[data-severity=hazardous]) {--air-accent:#ff86d5}
+.atmosphere-scene::after {background:linear-gradient(90deg,#060c1bf5,#060c1b88 29%,transparent 47%)}
+.atmosphere-clean,.atmosphere-haze {mix-blend-mode:screen;filter:brightness(.26)}
+.cosmos {
+  background-image:radial-gradient(circle,#a4f3ff8a .65px,transparent 1px),radial-gradient(circle,#b4b4f390 .6px, transparent 1px);
+  background-size:83px 79px,57px 121px;
+}
+.planet {position:absolute;left:56%;top:50%;transform:translate(-50%,-50%);width:min(44%,600px);aspect-ratio:1}
+.planet::before {
+  content:"";position:absolute;inset:8.66%;border-radius:50%;
+  background:radial-gradient(circle at 41% 38%,#0a3270,#050d29 62%,#12499d);
+  box-shadow:inset 8px 9px 28px #39dfff77,inset -14px -9px 30px #8345ff88,0 0 42px #00bbff69,20px 26px 82px #5236ff61;
+}
+.planet canvas,.orbits {position:absolute;width:100%;height:100%;overflow:visible}
+.orbits {fill:none;stroke:#7edaff78;stroke-width:1}
+.satellite {stroke:#caffff;stroke-width:3;stroke-linecap:round;stroke-dasharray:12 988;filter:drop-shadow(0 0 5px cyan);animation:orbit 12s linear infinite var(--air-motion)}
+@keyframes orbit {to {stroke-dashoffset:-1000}}
+.beacon {position:absolute;translate:-50% -50%;width:14px;aspect-ratio:1;background:white;border:3px solid var(--air-accent);border-radius:50%;box-shadow:0 0 12px 6px var(--air-accent)}
+.beacon::after {content:"";position:absolute;inset:-15px;border-radius:50%;border:1px solid var(--air-accent);animation:ping 2.8s ease-out infinite var(--air-motion)}
+@keyframes ping {from {scale:.4} to {scale:2;opacity:0}}
+.kicker,.atmosphere-card label,.intro .atmosphere-scale {font:600 .74rem/1.4 monospace;letter-spacing:.12em;text-transform:uppercase;color:#afc5de}
+.kicker {color:var(--accent);display:flex;align-items:center;gap:.75rem;margin-bottom:1.35rem}
+.kicker::before {content:"";width:32px;height:12px;background:repeating-linear-gradient(115deg,var(--accent) 0 3px,transparent 3px 6px)}
+.intro h1 {font-size:clamp(3.6rem,7.7vw,6.9rem);line-height:.85;color:white}
+.intro h1 span {color:transparent;background:linear-gradient(105deg,#68ffef,#44c7ff 50%,#a090ff 98%);background-clip:text}
+.intro-copy>p {color:#c3d3ea;max-width:min(36ch,32vw)}
+#hero-location,#use-location,#previous,#next {background:var(--accent);color:#041328;border-color:transparent}
+#hero-location {box-shadow:0 0 23px #36daff36}
+.hero-actions .intro-link {background:#09162ada;border-color:#45638b}
+.intro .atmosphere-card {background:linear-gradient(135deg,#142540cc,#070e21e8);border:1px solid #59779788;backdrop-filter:blur(18px);box-shadow:0 14px 36px #01041570,inset 0 1px 0 #ffffff18;border-radius:18px}
+.intro .atmosphere-score {text-shadow:0 0 26px color-mix(in srgb,var(--air-accent) 28%,transparent)}
+.atmosphere-card select,#pause-atmosphere,input,select {background:#070f21;color:#eef8ff;border-color:#374e6a}
+.panel,.feed {background:#0b1222;border-color:var(--border)}
+.panel h2 {color:white}
+.panel h2::before {content:"";display:inline-block;width:4px;height:.75em;border-radius:4px;background:var(--accent);margin-right:.52em;box-shadow:0 0 12px #06ffff66}
+.readings-panel .filters,.map-controls,.nearby-aqi,.summary div,#capital-readings dl div,th,.trends-layout .analysis-card,.secondary,#refresh {background:#111e33;border-color:var(--border)}
+.secondary {color:var(--accent)}
+td,th {border-color:var(--border)}
+tbody tr:nth-child(even),#district-table tbody tr:nth-child(even) td:first-child {background:#0e192c}
+#district-table td:first-child,#district-table th:first-child {background:#101c32}
+.readings-panel tbody tr:hover td,#district-table tbody tr:hover td:first-child {background:#152b42}
+.feature-card {--tone:#43ecff;background:radial-gradient(ellipse at 76% 28%,color-mix(in srgb,var(--tone) 23%,transparent),transparent 65%),#091326;border:1px solid #293d57;border-radius:15px}
+.feature-nearby {--tone:#ae8aff}
+.feature-districts {--tone:#51fac1}
+.feature-trends {--tone:#ff88bd}
+.feature-card .feature-preview {background:none}
+.feature-card::after {background:linear-gradient(0deg,#080f20 0%,#080f2099 36%,transparent 72%)}
+.feature-arrow,.feature-card:hover .feature-arrow {color:var(--tone)}
+.feature-card:hover {border-color:var(--tone)}
+.feature-label span {color:#b9c8dd}
+.feature-preview svg {width:100%;height:100%;stroke:var(--tone);fill:none;filter:drop-shadow(0 0 4px var(--tone))}
+.preview-map img {width:60%;height:96%;margin:0;filter:none;opacity:.9}
+.preview-map {mask:url(/india-outline.svg) 84% 0/60% 95% no-repeat;background:radial-gradient(circle,#6cf6ff 1px,transparent 1.4px) 0 0/4px 4px!important}
+.preview-map img {display:none}
+@media(max-width:1000px) {
+  .planet {left:52%;width:41%}
+  .intro-copy>p {max-width:31vw}
+  .hero-actions {max-width:18rem}
+}
+@media(max-width:740px) {
+  #air-atmosphere {grid-template-columns:100%;padding:1.15rem}
+  .planet {top:145px;left:81%;width:min(64%,340px)}
+  .intro h1 {font-size:clamp(2.8rem,11.5vw,5rem)}
+  .intro-copy>p {max-width:53%;font-size:.88rem}
+  .hero-actions {max-width:none}
+  .hero-actions :is(#hero-location,.intro-link) {font-size:.76rem;padding:.74rem .67rem}
+  .atmosphere-card {width:100%;max-width:none}
+  .intro .atmosphere-card {padding:.95rem}
+  .feature-label strong {font-size:1.1rem}
+  .feature-label span {font-size:.73rem}
+  .atmosphere-scene::after {background:linear-gradient(90deg,#050c1fee,transparent 78%)}
+}
