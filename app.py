@@ -149,6 +149,26 @@ def demonstration_history():
     }
 
 
+def search_places(name):
+    query = urlencode({"name": name, "countryCode": "IN", "count": 100, "language": "en"})
+    url = f"https://geocoding-api.open-meteo.com/v1/search?{query}"
+    with build_opener(NoRedirect()).open(url, timeout=8) as response:
+        data = json.load(response)
+    places = []
+    for row in data.get("results", []):
+        if row.get("country_code") != "IN" or not row.get("name"):
+            continue
+        lat, lon = row.get("latitude"), row.get("longitude")
+        if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
+            continue
+        if not (6 <= lat <= 38 and 67 <= lon <= 99):
+            continue
+        regions = dict.fromkeys(row.get(k) for k in ("admin3", "admin2", "admin1"))
+        places.append({"name": row["name"], "regions": [r for r in regions if r],
+                       "coordinates": [round(lat, 4), round(lon, 4)]})
+    return places
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PUBLIC), **kwargs)
@@ -156,6 +176,28 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         request = urlsplit(self.path)
         path = request.path
+        if path == "/api/places":
+            params = parse_qs(request.query)
+            if "q" in params:
+                name = params["q"][0].strip()
+                if not 2 <= len(name) <= 100:
+                    return self.reply(400, {"error": "Enter 2 to 100 characters."})
+                try:
+                    results = search_places(name)
+                except (OSError, ValueError):
+                    return self.reply(502, {"error": "Place search is unavailable."})
+                return self.reply(200, {"places": results}, cdn_cache="public, s-maxage=86400")
+            try:
+                lat, lon = float(params["lat"][0]), float(params["lon"][0])
+                if not (6 <= lat <= 38 and 67 <= lon <= 99):
+                    raise ValueError
+            except (KeyError, ValueError):
+                return self.reply(400, {"error": "Choose a point in the India map area."})
+            try:
+                reading = get_modeled_aqi([(round(lat, 4), round(lon, 4))], MODELED_POLLUTANTS)[0]
+            except (OSError, ValueError):
+                return self.reply(502, {"error": "Modeled AQI is unavailable."})
+            return self.reply(200, reading, cdn_cache="public, s-maxage=900")
         if path == "/api/district-directory":
             try:
                 directory = get_district_directory()

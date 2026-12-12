@@ -411,3 +411,24 @@ tbody tr:hover {background:#eef7ff}
   #pollutants dd {font-size:1.35rem}
   .pollutant-head {gap:3px}
 }
+
+.place-search {position:relative;margin:24px 0 0}
+#place-form {display:flex;gap:8px}
+#place-query {min-width:0;margin:0;border-color:#bfd0e2;padding:.8rem 1rem}
+#place-form button {padding-inline:1.6rem}
+.place-search>small {margin-top:6px}
+#place-menu {position:absolute;top:100%;margin-top:5px;left:0;right:0;z-index:1100;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 30px #15375426;overflow:hidden}
+#place-status {padding:.75rem 1rem;font-size:.88rem;color:var(--muted);background:#edf5ff}
+#place-results {max-height:45vh;overflow:auto}
+#place-results button {display:block;width:100%;background:white;color:inherit;text-align:left;padding:.8rem 1rem;border:0;border-top:1px solid var(--border);border-radius:0;outline-offset:-3px}
+#place-results small {font-size:.83rem;font-weight:400}
+.place-dot {position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;background:#1263bd;border:2px solid white;border-radius:50%;z-index:2;pointer-events:none}
+#place-region {margin:-10px 0 16px;color:var(--muted)}
+#place-region button {padding:.35rem .7rem;margin-left:6px}
+#map-label {max-width:40%;white-space:normal}
+#page-title,#capital-details,#map-label {overflow-wrap:anywhere}
+@media(max-width:640px) {
+  #place-form button {padding-inline:.8rem}
+  #place-query {padding:.65rem;font-size:.92rem}
+  .place-search>small {font-size:.77rem}
+}

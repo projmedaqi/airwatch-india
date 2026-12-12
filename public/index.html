@@ -14,6 +14,7 @@
 <script src="/analysis.js" defer></script>
 <script src="/capital-aqi.js" defer></script>
 <script src="/district-aqi.js" defer></script>
+<script src="/places.js" defer></script>
 <script src="/navigation.js" defer></script>
 </head>
 <body>
@@ -26,13 +27,25 @@
 </header>
 <main class="wrap" id="main-content" tabindex="-1">
 <section id="air-atmosphere" aria-labelledby="page-title">
+  <div class="place-search">
+    <form id="place-form" role="search">
+      <input type="search" id="place-query" aria-label="Search places in India" placeholder="Search places in India" autocomplete="off" maxlength="150" required>
+      <button>Search</button>
+    </form>
+    <small>Search by city, town, village or district. Add a state after a comma, or enter latitude, longitude.</small>
+    <div id="place-menu" hidden>
+      <p role="status" id="place-status"></p>
+      <div id="place-results"></div>
+    </div>
+  </div>
   <div class="city-bar">
     <h1 id="page-title">Air quality in <span id="city-name">India</span></h1>
     <div class="city-tools">
       <select id="atmosphere-capital" aria-label="Choose a capital" disabled><option>Loading capitals…</option></select>
-      <button id="hero-location" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 0v4M12 20v4M0 12h4M20 12h4"/></svg>Use my location</button>
+      <button id="hero-location" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 0v4M12 20v4M0 12h4M20 12h4"/></svg>Nearest capital</button>
     </div>
   </div>
+  <p id="place-region" hidden></p>
   <p id="hero-location-status" role="status"></p>
   <div class="overview">
     <div id="atmosphere-reading" role="status" aria-atomic="true">
@@ -58,7 +71,7 @@
     <h2 id="capitals-title">India air quality map</h2>
     <button id="reset-map" class="secondary" type="button" hidden>Fit India</button>
   </div>
-  <p class="map-intro">Select a capital to explore the readings available for that city.</p>
+  <p class="map-intro">Select a capital or <a href="#place-form">search for a place</a> to see its AQI.</p>
   <div class="map-layout">
     <div class="map-stage">
       <div id="street-map" role="region" aria-label="Interactive street map of India" aria-hidden="true" inert></div>
@@ -80,7 +93,7 @@
     </div>
   </div>
   <small id="outline-credit" class="map-credit">Outline view · <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a>. Map pins show capital locations.</small>
-  <small id="street-credit" class="map-credit" hidden>Map pins show capital locations. Select one to view available readings.</small>
+  <small id="street-credit" class="map-credit" hidden>Select a pin or tap the map to check modeled AQI at that point.</small>
 </section>
 <section class="panel readings-panel" aria-labelledby="capital-aqi-title">
   <div class="panel-head">
@@ -209,6 +222,7 @@
 <section class="panel" aria-labelledby="sources-title">
   <h2 id="sources-title">Data sources</h2>
   <div class="source-list">
+    <a href="https://open-meteo.com/en/docs/geocoding-api">Place names <span>Open-Meteo / GeoNames ↗</span></a>
     <a href="https://www.airnow.gov/aqi/aqi-basics/">US AQI categories <span>AirNow health guidance ↗</span></a>
     <a href="https://www.aqi.in/in/dashboard/india">AQI India <span>India dashboard ↗</span></a>
     <a href="https://www.data.gov.in/resource/real-time-air-quality-index-various-locations">Government live data <span>Real-time air quality dataset ↗</span></a>

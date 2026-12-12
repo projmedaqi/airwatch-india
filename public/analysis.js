@@ -292,7 +292,7 @@ function updateAnalysis() {
   analysisGrid.hidden = !series.length;
   exportHistory.disabled = !series.length;
   if (!series.length) {
-    analysisStatus.textContent = !currentCity ? "Select a capital to explore the trend." :
+    analysisStatus.textContent = activePlace ? "Historical trends are unavailable for this location." : !currentCity ? "Select a capital to explore the trend." :
       source === "sample" && !demoHistory && !demoError ? "Loading demonstration history…" :
       `${currentCity} · No daily PM2.5 history available.`;
     return;

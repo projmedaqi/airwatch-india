@@ -1,3 +1,4 @@
+let activePlace = null;
 const capitalMap = document.querySelector("#capital-map");
 const capitalSelect = document.querySelector("#capital-select");
 const capitalDetails = document.querySelector("#capital-details");
@@ -71,12 +72,29 @@ function addStreetMap(capitals, selectCapital) {
     markers.set(capital.name, marker);
   }
 
+  let pointMarker;
+  map.on("click", ({latlng}) => {
+    const {lat, lng} = latlng;
+    if (lat < 6 || lat > 38 || lng < 67 || lng > 99) {
+      L.popup().setLatLng(latlng).setContent("Choose a point in the India map area.").openOn(map);
+      return;
+    }
+    choosePlace({name:"Map location", regions:[], coordinates:[lat, lng].map(n=>+n.toFixed(4))}, false);
+  });
   let selected;
   return (name, pan) => {
     if (abandoned) return;
     if (selected) {
       selected.getElement().setAttribute("aria-pressed", "false");
       selected.setZIndexOffset(0);
+    }
+    if (pointMarker) pointMarker.remove();
+    if (activePlace) {
+      const label = document.createElement("span");
+      label.textContent = activePlace.name;
+      pointMarker = L.circleMarker(activePlace.coordinates, {radius:8, color:"white", fillColor:"#1263bd", fillOpacity:1})
+        .addTo(map).bindTooltip(label, {permanent:true, direction:"top"});
+      if (pan) map.setView(activePlace.coordinates, 9);
     }
     selected = markers.get(name);
     if (selected) {
@@ -98,7 +116,15 @@ async function showCapitals() {
 
   const selectStreetCapital = addStreetMap(capitals, selectCapital);
 
-  function selectCapital(name, pan = false) {
+  const point = document.createElement("span");
+  point.className = "place-dot";
+  point.hidden = true;
+  capitalMap.append(point);
+  document.addEventListener("airwatch:place", event => selectCapital("", event.detail.pan, event.detail.place));
+
+  function selectCapital(name, pan = false, place = null) {
+    activePlace = place;
+    point.hidden = !place;
     const capital = capitals.find(entry => entry.name === name);
     const previous = markers.get(capitalSelect.dataset.selected);
     if (previous) previous.setAttribute("aria-pressed", "false");
@@ -107,6 +133,25 @@ async function showCapitals() {
     selectStreetCapital?.(name, pan);
     capitalLabel.hidden = !capital;
     capitalDetails.replaceChildren();
+    if (place) {
+      const [lat,lon] = place.coordinates;
+      const location = {x:(lon-64)*100/37.05, y:(38-lat)*100/33.33};
+      position(point, location);
+      position(capitalLabel, location);
+      capitalLabel.hidden = false;
+      capitalLabel.classList.toggle("align-left",location.x>60);
+      capitalLabel.textContent = place.name;
+      const heading = document.createElement("h3");
+      heading.textContent = place.name;
+      const detail = document.createElement("p");
+      detail.textContent = [...place.regions, lat+"° N", lon+"° E"].join(" · ");
+      const link = document.createElement("a");
+      link.href = "#page-title";
+      link.textContent = "View air quality and pollutants";
+      capitalDetails.append(heading,detail,link);
+      document.dispatchEvent(new Event("airwatch:capital"));
+      return;
+    }
     if (!capital) {
       document.dispatchEvent(new Event("airwatch:capital"));
       return;
@@ -154,7 +199,7 @@ async function showCapitals() {
   selectCapital("New Delhi");
 }
 
-showCapitals().catch(() => {
+const capitalsReady = showCapitals().catch(() => {
   capitalSelect.disabled = true;
   document.querySelector("#map-error").hidden = false;
 });

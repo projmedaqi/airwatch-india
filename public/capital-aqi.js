@@ -83,10 +83,11 @@ function renderCapitalAqi() {
 
 function renderSelectedAqi() {
   selectedAqi.replaceChildren();
-  if (!capitalSelect.value) return;
+  if (!capitalSelect.value && !activePlace) return;
   const label = document.createElement("p");
   label.textContent = "Modeled US AQI";
-  selectedAqi.append(label, aqiBadge(capitalAqi.get(capitalSelect.value)?.aqi));
+  const value = activePlace ? activePlace.reading?.aqi : capitalAqi.get(capitalSelect.value)?.aqi;
+  selectedAqi.append(label, activePlace?.loading ? "Loading AQI…" : aqiBadge(value));
 }
 
 function modelTime(time) {
@@ -214,9 +215,22 @@ const pollutantFields = [
 ];
 
 function renderAtmosphere() {
-  const name = capitalSelect.value;
-  atmosphereCapital.value = name;
-  const reading = capitalAqi.get(name);
+  const name = activePlace?.name || capitalSelect.value;
+  atmosphereCapital.value = capitalSelect.value;
+  const reading = activePlace ? activePlace.reading : capitalAqi.get(name);
+  const subtitle = document.querySelector("#place-region");
+  subtitle.hidden = !activePlace;
+  if (activePlace) {
+    const [lat,lon] = activePlace.coordinates;
+    subtitle.textContent = [...activePlace.regions, lat+"° N", lon+"° E"].join(" · ");
+    if (!activePlace.loading) {
+      const retry = document.createElement("button");
+      retry.className = "secondary";
+      retry.textContent = "Refresh AQI";
+      retry.onclick = () => choosePlace(activePlace, false);
+      subtitle.append(" ",retry);
+    }
+  }
   const category = aqiCategory(reading?.aqi);
   const time = modelTime(reading?.time);
   const level = category?.[2];
@@ -244,13 +258,13 @@ function renderAtmosphere() {
   }
   atmosphereScore.textContent = category ? reading.aqi : "—";
   atmosphereCategory.textContent = category?.[1] ??
-    (capitalAqiLoading ? "Loading AQI…" : name ? "AQI unavailable" : "Choose a capital");
+    ((activePlace ? activePlace.loading : capitalAqiLoading) ? "Loading AQI…" : name ? "AQI unavailable" : "Choose a place");
   atmosphereTime.textContent = time ?
-    `${capitalAqiUnavailable ? "Last available model" : "Model time"} · ${time} IST` : "";
+    `${!activePlace && capitalAqiUnavailable ? "Last available model" : "Model time"} · ${time} IST` : "";
 }
 
 capitalLocations.then(cities => {
-  atmosphereCapital.replaceChildren(new Option("Choose a capital", ""),
+  atmosphereCapital.replaceChildren(new Option("Capitals", ""),
     ...cities.map(city => new Option(city.name, city.name)));
   atmosphereCapital.disabled = false;
   renderAtmosphere();
